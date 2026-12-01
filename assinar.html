@@ -66,10 +66,10 @@
       display: flex; min-height: 56px; align-items: center; justify-content: center; gap: 10px;
       width: 100%; padding: 14px 18px; border: 0; border-radius: 12px;
       color: #160d08; background: var(--yellow); font: 700 14px "Lexend Deca", sans-serif;
-      text-align: center; text-decoration: none; cursor: not-allowed; opacity: .72;
+      text-align: center; text-decoration: none; cursor: pointer; transition: transform .2s ease, background .2s ease;
       box-shadow: 0 8px 28px rgba(255,217,0,.12);
     }
-    .buy-button:after { content: "↗"; font-size: 19px; }
+    .buy-button:hover { transform: translateY(-2px); background: #f5f779; }\n    .buy-button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }\n    .buy-button:after { content: "↗"; font-size: 19px; }
     .setup-note { margin: 12px 0 0; color: rgba(255,255,255,.62); font-size: 11px; text-align: center; line-height: 1.55; }
     .secure-line { display: flex; justify-content: center; align-items: center; gap: 7px; margin-top: 15px; color: #d9d0e3; font-size: 11px; }
     .secure-line svg { width: 14px; height: 14px; fill: var(--green); }
@@ -131,8 +131,8 @@
           <li><span class="check">✓</span><span>Pagamento processado pelo Asaas</span></li>
           <li><span class="check">✓</span><span>Atendimento para concluir a liberação do acesso</span></li>
         </ul>
-        <button class="buy-button" type="button" disabled aria-disabled="true">Pagamento via Asaas</button>
-        <p class="setup-note">O botão será habilitado assim que o link de checkout da sua conta Asaas for conectado.</p>
+        <a class="buy-button" href="https://www.asaas.com/000/c/pahrv1pqzmvtf3by" target="_blank" rel="noopener noreferrer">PAGAR COM ASAAS</a>
+        <p class="setup-note">Você será direcionado ao ambiente de pagamento do Asaas para concluir sua adesão.</p>
         <div class="secure-line">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4Zm-1 16-4-4 1.41-1.41L11 14.17l4.59-4.58L17 11l-6 6Z"/></svg>
           Checkout hospedado e processado pelo Asaas
