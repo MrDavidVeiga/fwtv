@@ -264,7 +264,7 @@
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Não foi possível consultar o pagamento.");
         if (data.status === "paid") {
-          $("pix-status").textContent = "Pagamento confirmado! Agora você pode continuar pelo Instagram.";
+          $("pix-status").textContent = "Pagamento confirmado!";
           $("pix-instagram").href = instagram;
           $("pix-instagram").hidden = false; $("pix-check").hidden = true;
           clearInterval(timer);
