@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10051f">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Continue pelo WhatsApp | Friends Web TV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend+Deca:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh; margin: 0; padding: 24px;
+      display: grid; place-items: center;
+      color: #fff; font-family: Inter, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(122,35,176,.32), transparent 32rem),
+        radial-gradient(circle at 90% 85%, rgba(75,22,120,.34), transparent 30rem),
+        linear-gradient(135deg,#080313,#10051f 55%,#1b082c);
+    }
+    .card {
+      width: min(100%, 560px); padding: clamp(28px,6vw,48px);
+      border: 1px solid rgba(255,217,0,.3); border-radius: 24px;
+      background: linear-gradient(150deg,rgba(74,31,105,.84),rgba(25,9,42,.94));
+      box-shadow: 0 24px 90px rgba(0,0,0,.35);
+      text-align: center;
+    }
+    .mark {
+      width: 66px; height: 66px; margin: 0 auto 22px; display: grid; place-items: center;
+      border-radius: 50%; color: #1a1020; background: #ffd900;
+      font: 800 31px "Lexend Deca", sans-serif;
+    }
+    .eyebrow { color: #ffd900; font: 600 11px "Lexend Deca", sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 12px 0; font: 700 clamp(27px,5vw,38px)/1.15 "Lexend Deca",sans-serif; }
+    p { color: rgba(255,255,255,.74); font-size: 14px; line-height: 1.8; }
+    .note { margin: 23px 0; padding: 15px 17px; border: 1px solid rgba(255,217,0,.2); border-radius: 13px; background: rgba(255,217,0,.06); text-align: left; }
+    .note strong { color: #fff; }
+    .button {
+      display: flex; justify-content: center; align-items: center; gap: 9px;
+      min-height: 54px; width: 100%; padding: 13px 18px; border-radius: 12px;
+      color: #09210f; background: #25d366; text-decoration: none;
+      font: 700 13px "Lexend Deca",sans-serif; transition: transform .2s ease;
+    }
+    .button:hover { transform: translateY(-2px); }
+    .fallback { margin-top: 13px; font-size: 11px; }
+    .fallback a { color: #ffd900; }
+    .countdown { color: rgba(255,255,255,.55); font-size: 11px; }
+    .brand { display: inline-block; margin-top: 28px; color: #ffd900; font: 800 12px "Lexend Deca",sans-serif; letter-spacing: .08em; text-decoration: none; text-transform: uppercase; }
+    @media (prefers-reduced-motion: reduce) { .button { transition: none; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="mark" aria-hidden="true">F</div>
+    <span class="eyebrow">Friends Web TV</span>
+    <h1>Vamos concluir seu atendimento?</h1>
+    <p>Você voltou do ambiente de pagamento do Asaas. Para continuar, fale com nossa equipe pelo WhatsApp e informe seu nome.</p>
+    <div class="note">
+      <p><strong>Próxima etapa:</strong> nossa equipe conferirá a transação no Asaas e fará o vínculo manual do e-mail que será utilizado para acessar o site. A chegada a esta página, por si só, não substitui essa conferência.</p>
+    </div>
+    <a class="button" id="whatsapp-link" href="https://wa.me/5521982732723/?text=Ol%C3%A1%21+Conclu%C3%AD+minha+ades%C3%A3o+ao+Friends+Web+TV+e+gostaria+de+finalizar+a+libera%C3%A7%C3%A3o+do+acesso.+Meu+nome+%C3%A9%3A" rel="noopener noreferrer">
+      CONTINUAR PELO WHATSAPP <span aria-hidden="true">↗</span>
+    </a>
+    <p class="countdown" id="countdown">Abrindo o WhatsApp em 5 segundos…</p>
+    <p class="fallback">Caso o redirecionamento não aconteça, toque no botão acima.</p>
+    <a class="brand" href="https://friendswebtv.com/">Friends Web TV</a>
+  </main>
+  <script>
+    (function () {
+      const destination = document.getElementById('whatsapp-link').href;
+      const countdown = document.getElementById('countdown');
+      let seconds = 5;
+      const timer = window.setInterval(function () {
+        seconds -= 1;
+        if (seconds > 0) {
+          countdown.textContent = 'Abrindo o WhatsApp em ' + seconds + ' segundos…';
+          return;
+        }
+        window.clearInterval(timer);
+        countdown.textContent = 'Abrindo o WhatsApp…';
+        window.location.href = destination;
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
