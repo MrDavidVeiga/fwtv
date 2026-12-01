@@ -73,6 +73,18 @@
     .setup-note { margin: 12px 0 0; color: rgba(255,255,255,.62); font-size: 11px; text-align: center; line-height: 1.55; }
     .secure-line { display: flex; justify-content: center; align-items: center; gap: 7px; margin-top: 15px; color: #d9d0e3; font-size: 11px; }
     .secure-line svg { width: 14px; height: 14px; fill: var(--green); }
+
+    [hidden] { display:none !important; }
+    .pix-panel { position:relative; margin-top:18px; padding:18px; border:1px solid var(--line); border-radius:14px; background:rgba(8,3,19,.6); }
+    .pix-panel label { display:block; margin:10px 0 5px; color:var(--muted); font-size:12px; }
+    .pix-panel input,.pix-copy { width:100%; padding:12px; margin-bottom:12px; border:1px solid var(--line); border-radius:9px; color:#fff; background:rgba(255,255,255,.08); font:14px Inter,sans-serif; }
+    .pix-copy { min-height:90px; resize:vertical; font:11px/1.5 monospace; }
+    .pix-qr { display:block; width:min(230px,100%); margin:14px auto; padding:8px; border-radius:8px; background:#fff; }
+    .pix-error { color:#ffaaaa; font-size:12px; }
+    .pix-check { width:100%; margin-top:10px; padding:13px; border:1px solid var(--yellow); border-radius:9px; color:var(--yellow); background:transparent; font:700 12px "Lexend Deca",sans-serif; cursor:pointer; }
+    .pix-status { color:var(--yellow); font-size:12px; text-align:center; }
+    .pix-whatsapp { display:block; margin-top:12px; padding:14px; border-radius:9px; color:#09210f; background:var(--green); text-align:center; text-decoration:none; font:700 12px "Lexend Deca",sans-serif; }
+
     .section { margin-top: 76px; }
     .section-heading { max-width: 650px; margin: 0 auto 28px; text-align: center; }
     .section-heading h2 { margin: 0 0 10px; font-size: clamp(25px, 4vw, 36px); }
@@ -128,14 +140,35 @@
         <p class="price-note">Pagamento uma única vez · Acesso vitalício</p>
         <ul class="benefits">
           <li><span class="check">✓</span><span>Sem mensalidade ou renovação automática</span></li>
-          <li><span class="check">✓</span><span>Pagamento processado pelo Asaas</span></li>
+          <li><span class="check">✓</span><span>Pagamento Pix processado pela MisticPay</span></li>
           <li><span class="check">✓</span><span>Atendimento para concluir a liberação do acesso</span></li>
         </ul>
-        <a class="buy-button" href="https://www.asaas.com/000/c/pahrv1pqzmvtf3by" target="_blank" rel="noopener noreferrer">PAGAR COM ASAAS</a>
+        <button class="buy-button" id="open-pix-form" type="button">PAGAR COM PIX</button>
         <p class="setup-note">Você será direcionado ao ambiente de pagamento do Asaas para concluir sua adesão.</p>
         <div class="secure-line">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4Zm-1 16-4-4 1.41-1.41L11 14.17l4.59-4.58L17 11l-6 6Z"/></svg>
-          Checkout hospedado e processado pelo Asaas
+          Pagamento Pix processado pela MisticPay
+        </div>
+
+        <div id="pix-form-panel" class="pix-panel" hidden>
+          <form id="pix-form">
+            <label for="pix-name">Nome completo</label>
+            <input id="pix-name" name="payerName" autocomplete="name" maxlength="120" required>
+            <label for="pix-cpf">CPF</label>
+            <input id="pix-cpf" name="payerDocument" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00" required>
+            <button class="buy-button" id="pix-submit" type="submit">GERAR PIX</button>
+            <p id="pix-error" class="pix-error" role="alert" hidden></p>
+          </form>
+        </div>
+        <div id="pix-result" class="pix-panel" hidden aria-live="polite">
+          <h3>Pagamento via Pix</h3>
+          <p>Valor: <strong>R$ 29,90</strong>. Escaneie o QR Code ou copie o código abaixo.</p>
+          <img id="pix-qr" class="pix-qr" alt="QR Code Pix" hidden>
+          <textarea id="pix-copy" class="pix-copy" readonly aria-label="Pix copia e cola"></textarea>
+          <button class="buy-button" id="pix-copy-button" type="button">COPIAR PIX</button>
+          <button class="pix-check" id="pix-check" type="button">JÁ PAGUEI — VERIFICAR</button>
+          <p id="pix-status" class="pix-status">Aguardando pagamento...</p>
+          <a id="pix-whatsapp" class="pix-whatsapp" target="_blank" rel="noopener noreferrer" hidden>CONTINUAR PELO WHATSAPP ↗</a>
         </div>
       </aside>
     </section>
@@ -149,12 +182,12 @@
         <article class="step">
           <span class="step-number">01</span>
           <h3>Faça o pagamento</h3>
-          <p>Você será direcionado ao ambiente seguro do Asaas para concluir o pagamento de R$ 29,90.</p>
+          <p>Informe seus dados para gerar seu QR Code Pix de R$ 29,90.</p>
         </article>
         <article class="step">
           <span class="step-number">02</span>
           <h3>Confirmação do pagamento</h3>
-          <p>O sistema recebe a confirmação do Asaas e registra a compra antes de liberar a próxima etapa.</p>
+          <p>A confirmação do pagamento é verificada com a MisticPay antes de liberar a próxima etapa.</p>
         </article>
         <article class="step">
           <span class="step-number">03</span>
@@ -180,7 +213,7 @@
         </details>
         <details>
           <summary>Como posso pagar?</summary>
-          <p>O pagamento será realizado no checkout do Asaas, conforme as formas de pagamento habilitadas para a compra.</p>
+          <p>Aceitamos exclusivamente Pix. Você poderá pagar pelo QR Code ou pelo código Pix copia e cola.</p>
         </details>
         <details>
           <summary>O acesso é liberado imediatamente?</summary>
@@ -201,5 +234,91 @@
 
     <footer>Friends Web TV · Página de adesão</footer>
   </main>
+
+  <script>
+  (() => {
+    const endpoint = "https://fdluucdlwjacpunmdvqn.supabase.co/functions/v1/friends-pix";
+    const publicKey = "sb_publishable_O6a48leVVd4OtINgHnbGyw_1cSz66SD";
+    const whatsapp = "https://wa.me/5521982732723/?text=";
+    const $ = id => document.getElementById(id);
+    const headers = {"Content-Type":"application/json","apikey":publicKey};
+    let order = null, timer = null;
+    const digits = value => value.replace(/\D/g,"");
+    function validCpf(raw) {
+      const cpf = digits(raw);
+      if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
+      const digit = (base, factor) => {
+        let sum = 0;
+        for (const n of base) sum += Number(n) * factor--;
+        const rest = (sum * 10) % 11;
+        return rest === 10 ? 0 : rest;
+      };
+      return digit(cpf.slice(0,9),10) === Number(cpf[9]) && digit(cpf.slice(0,10),11) === Number(cpf[10]);
+    }
+    $("open-pix-form").addEventListener("click", () => {
+      $("pix-form-panel").hidden = false;
+      $("open-pix-form").hidden = true;
+      $("pix-name").focus();
+    });
+    $("pix-cpf").addEventListener("input", e => {
+      const v = digits(e.target.value).slice(0,11);
+      e.target.value = v.replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2");
+    });
+    $("pix-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      $("pix-error").hidden = true;
+      const payerName = $("pix-name").value.trim();
+      const payerDocument = digits($("pix-cpf").value);
+      if (payerName.length < 3 || !validCpf(payerDocument)) {
+        $("pix-error").textContent = payerName.length < 3 ? "Informe seu nome completo." : "CPF inválido. Confira os números.";
+        $("pix-error").hidden = false; return;
+      }
+      $("pix-submit").disabled = true; $("pix-submit").textContent = "GERANDO PIX...";
+      try {
+        const response = await fetch(endpoint + "/create", {method:"POST",headers,body:JSON.stringify({payerName,payerDocument})});
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Não foi possível gerar o Pix.");
+        if (!data.orderId || !data.accessToken || !data.copyPaste) throw new Error("A resposta do provedor veio incompleta.");
+        order = {orderId:data.orderId,accessToken:data.accessToken};
+        $("pix-copy").value = data.copyPaste;
+        const qr = data.qrCodeBase64 || data.qrCodeUrl;
+        if (qr) {
+          $("pix-qr").src = data.qrCodeBase64 ? (data.qrCodeBase64.startsWith("data:") ? data.qrCodeBase64 : "data:image/png;base64," + data.qrCodeBase64) : data.qrCodeUrl;
+          $("pix-qr").hidden = false;
+        }
+        $("pix-form-panel").hidden = true; $("pix-result").hidden = false;
+        await checkStatus(); timer = setInterval(checkStatus,15000);
+      } catch (err) {
+        $("pix-error").textContent = err.message || "Erro ao gerar Pix. Tente novamente.";
+        $("pix-error").hidden = false;
+      } finally { $("pix-submit").disabled = false; $("pix-submit").textContent = "GERAR PIX"; }
+    });
+    async function checkStatus() {
+      if (!order) return;
+      $("pix-check").disabled = true;
+      try {
+        const response = await fetch(endpoint + "/status",{method:"POST",headers,body:JSON.stringify(order)});
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Não foi possível consultar o pagamento.");
+        if (data.status === "paid") {
+          $("pix-status").textContent = "Pagamento confirmado! Você já pode continuar pelo WhatsApp.";
+          $("pix-whatsapp").href = whatsapp + encodeURIComponent("Olá! Meu pagamento da adesão Friends Web TV de R$ 29,90 foi confirmado. Gostaria de concluir a liberação do acesso. Pedido: " + order.orderId);
+          $("pix-whatsapp").hidden = false; $("pix-check").hidden = true;
+          clearInterval(timer);
+        } else if (data.status === "failed" || data.status === "refunded") {
+          $("pix-status").textContent = data.status === "refunded" ? "Pagamento devolvido. Entre em contato com a equipe." : "A cobrança não foi concluída.";
+          clearInterval(timer);
+        } else $("pix-status").textContent = "Aguardando pagamento. Verificaremos automaticamente.";
+      } catch (err) { $("pix-status").textContent = err.message || "Falha ao verificar. Tente novamente."; }
+      finally { $("pix-check").disabled = false; }
+    }
+    $("pix-check").addEventListener("click",checkStatus);
+    $("pix-copy-button").addEventListener("click",async () => {
+      try { await navigator.clipboard.writeText($("pix-copy").value); $("pix-copy-button").textContent="PIX COPIADO!"; }
+      catch { $("pix-copy").select(); document.execCommand("copy"); $("pix-copy-button").textContent="PIX COPIADO!"; }
+    });
+  })();
+  </script>
+
 </body>
 </html>
