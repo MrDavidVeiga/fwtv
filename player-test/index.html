@@ -3,45 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050509">
+<meta name="theme-color" content="#000000">
 <title>Friends • Player</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
-button,a{font:inherit}
-.player{position:relative;width:100%;height:100vh;height:100dvh;background:#000;overflow:hidden}
-#drivePlayer{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;display:block}
-.topbar{position:absolute;z-index:5;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;pointer-events:none;background:linear-gradient(#0009,transparent)}
-.topbar>*{pointer-events:auto}
-.back,.full{height:44px;min-width:44px;border:1px solid #ffffff30;background:#15151bcc;color:white;border-radius:50px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;text-decoration:none;backdrop-filter:blur(12px)}
-.full{width:44px;padding:0;cursor:pointer}
-.back svg,.full svg{width:19px;height:19px}
-.launch{position:absolute;z-index:4;inset:0;border:0;width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(90deg,#000b,#0003),url("https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/52dae4c7-2ab1-4bb9-ab1c-8100fd54e2f9/c900ae89-6f71-4f59-a3ad-48a281fa1b95?host=wbd-images.prod-vod.h264.io&partner=beamcom") center/cover no-repeat;color:#fff;cursor:pointer}
-.launch:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000b,transparent 70%)}
-.launch-content{position:relative;display:grid;justify-items:center;gap:16px;text-align:center;padding:24px}
-.play-icon{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#111;box-shadow:0 8px 40px #0008}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
+.player{position:fixed;inset:0;background:#000}
+#drivePlayer{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+#launchPlayer{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;border:0;padding:24px;background:linear-gradient(0deg,#000b,transparent 65%),url("https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/52dae4c7-2ab1-4bb9-ab1c-8100fd54e2f9/c900ae89-6f71-4f59-a3ad-48a281fa1b95?host=wbd-images.prod-vod.h264.io&partner=beamcom") center/cover no-repeat;color:#fff;cursor:pointer}
+.launch-content{display:grid;justify-items:center;gap:16px;text-align:center}
+.play-icon{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#111}
 .play-icon svg{width:30px;height:30px;margin-left:4px}
-.launch-label{font-size:12px;font-weight:700;letter-spacing:.2em;text-shadow:0 2px 10px #000}
-.loading{position:absolute;z-index:3;inset:0;display:none;place-items:center;background:#000;color:#ddd;font-size:14px}
-.rotate{display:none;position:absolute;z-index:8;inset:0;background:#050509;place-items:center;text-align:center;padding:28px}
-.rotate-inner{max-width:280px;display:grid;justify-items:center;gap:16px}
-.rotate svg{width:58px;height:58px}
-.rotate b{font-size:18px}.rotate span{font-size:14px;line-height:1.5;color:#bbb}
-body.need-landscape .rotate{display:grid}
-body.need-landscape .topbar{display:none}
-@media(max-width:600px){.back{font-size:12px}.play-icon{width:68px;height:68px}}
+.launch-label{font:700 12px Arial,Helvetica,sans-serif;letter-spacing:.2em;text-shadow:0 2px 10px #000}
+@media(max-width:600px){.play-icon{width:68px;height:68px}}
 </style>
 </head>
 <body>
-<main class="player" id="playerShell">
+<main class="player">
   <iframe id="drivePlayer"
     src="about:blank"
-    title="Player de vídeo do Google Drive"
-    allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-    allowfullscreen webkitallowfullscreen
+    title="Vídeo de Friends hospedado no Google Drive"
+    allow="autoplay; fullscreen; picture-in-picture"
+    allowfullscreen
     referrerpolicy="no-referrer-when-downgrade"></iframe>
 
-  <button class="launch" id="launchPlayer" type="button" aria-label="Reproduzir vídeo">
+  <button id="launchPlayer" type="button" aria-label="Assistir agora">
     <span class="launch-content">
       <span class="play-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.8c0-.78.86-1.26 1.53-.85l10.1 6.2a1 1 0 0 1 0 1.7l-10.1 6.2A1 1 0 0 1 8 18.2V5.8Z"/></svg>
@@ -49,75 +35,16 @@ body.need-landscape .topbar{display:none}
       <span class="launch-label">ASSISTIR AGORA</span>
     </span>
   </button>
-
-  <div class="loading" id="loading">Carregando vídeo…</div>
-
-  <header class="topbar">
-    <a class="back" href="https://sites.google.com/view/trialfriendswebtv/test-de-html?authuser=1" aria-label="Voltar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-      VOLTAR
-    </a>
-    <button class="full" id="fullscreen" type="button" aria-label="Tela cheia" title="Tela cheia">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-    </button>
-  </header>
-
-  <div class="rotate" id="rotateNotice" role="status" aria-live="polite">
-    <div class="rotate-inner">
-      <svg viewBox="0 0 64 64" fill="none"><rect x="18" y="8" width="28" height="48" rx="5" stroke="white" stroke-width="3"/><path d="M27 15h10M27 49h10" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="M8 28c2-8 8-14 16-16M8 28l1-9m-1 9 9-1M56 36c-2 8-8 14-16 16m16-16-1 9m1-9-9 1" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <b>Vire o celular para continuar</b>
-      <span>Gire o aparelho para a posição horizontal para assistir.</span>
-    </div>
-  </div>
 </main>
 <script>
 (function(){
-  const driveId='1JECh4eX6BLRm0HwfinxqCI_MPwKd0nCg';
-  const drivePreviewUrl='https://drive.google.com/file/d/'+driveId+'/preview';
-  const shell=document.getElementById('playerShell');
   const player=document.getElementById('drivePlayer');
   const launch=document.getElementById('launchPlayer');
-  const loading=document.getElementById('loading');
-  const full=document.getElementById('fullscreen');
-  const isMobile=()=>matchMedia('(max-width: 900px)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const drivePreviewUrl='https://drive.google.com/file/d/1JECh4eX6BLRm0HwfinxqCI_MPwKd0nCg/preview';
 
   launch.addEventListener('click',function(){
-    loading.style.display='grid';
-    launch.style.display='none';
-    // This is intentionally assigned on the user's click, matching the working Google Sites lightbox embed.
     player.src=drivePreviewUrl+'?autoplay=1';
-  });
-
-  player.addEventListener('load',function(){
-    loading.style.display='none';
-  });
-
-  full.addEventListener('click',async function(){
-    try{
-      if(!document.fullscreenElement && shell.requestFullscreen){
-        await shell.requestFullscreen({navigationUI:'hide'});
-      }else if(document.fullscreenElement && document.exitFullscreen){
-        await document.exitFullscreen();
-      }
-      if(isMobile() && screen.orientation && screen.orientation.lock){
-        try{await screen.orientation.lock('landscape')}catch(e){
-          document.body.classList.toggle('need-landscape',matchMedia('(orientation:portrait)').matches);
-        }
-      }else if(isMobile() && matchMedia('(orientation:portrait)').matches){
-        document.body.classList.add('need-landscape');
-      }
-    }catch(e){
-      // The Google Drive player's own fullscreen control remains available inside the iframe.
-    }
-  });
-
-  document.addEventListener('fullscreenchange',function(){
-    if(!document.fullscreenElement) document.body.classList.remove('need-landscape');
-    else if(isMobile() && matchMedia('(orientation:portrait)').matches) document.body.classList.add('need-landscape');
-  });
-  window.addEventListener('orientationchange',function(){
-    if(matchMedia('(orientation:landscape)').matches) document.body.classList.remove('need-landscape');
-    else if(document.fullscreenElement && isMobile()) document.body.classList.add('need-landscape');
+    launch.remove();
   });
 })();
 </script>
