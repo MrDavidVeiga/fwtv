@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050509">
+<meta name="color-scheme" content="dark">
+<title>Friends • Player de teste</title>
+<style>
+:root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif;background:#050509;color:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;background:#050509}
+body{min-height:100vh;min-height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.player{position:relative;width:100%;height:100vh;height:100dvh;background:#000;display:grid;place-items:center;overflow:hidden}
+.video-wrap{position:absolute;inset:0;display:grid;place-items:center;background:#000}
+video{width:100%;height:100%;object-fit:contain;background:#000}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.65),transparent 22%,transparent 70%,rgba(0,0,0,.58))}
+.topbar{position:absolute;z-index:4;top:0;left:0;right:0;padding:calc(18px + env(safe-area-inset-top)) clamp(16px,3vw,38px) 18px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.back,.action{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:rgba(25,25,30,.72);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:11px 16px;color:#fff;text-decoration:none;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.logo{font-size:12px;letter-spacing:.18em;font-weight:800;color:rgba(255,255,255,.82)}
+.center-play{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.94);color:#111;display:grid;place-items:center;box-shadow:0 8px 35px rgba(0,0,0,.45)}
+.center-play svg{width:30px;height:30px;margin-left:4px}
+.bottom{position:absolute;z-index:4;left:0;right:0;bottom:0;padding:20px clamp(16px,3vw,38px) calc(22px + env(safe-area-inset-bottom));display:flex;align-items:end;justify-content:space-between;gap:18px;pointer-events:none}
+.bottom>*{pointer-events:auto}
+.status{font-size:12px;color:rgba(255,255,255,.74);letter-spacing:.08em}
+.controls{display:flex;gap:10px}
+.icon-btn{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(25,25,30,.72);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.icon-btn svg{width:22px;height:22px}
+.rotate{display:none;position:absolute;z-index:8;inset:0;background:rgba(0,0,0,.94);align-items:center;justify-content:center;text-align:center;padding:32px}
+.rotate-inner{max-width:300px;display:grid;justify-items:center;gap:14px}
+.rotate svg{width:62px;height:62px}
+.rotate strong{font-size:18px}
+.rotate span{font-size:14px;line-height:1.5;color:#b9bbc4}
+body.need-landscape .rotate{display:flex}
+body.need-landscape .topbar,body.need-landscape .bottom,body.need-landscape .center-play{display:none}
+.toast{position:absolute;z-index:7;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;padding:10px 14px;border-radius:8px;font-size:13px;color:#eee;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media (orientation:portrait) and (max-width:900px){.player{height:100vh;height:100dvh}}
+@media (max-width:600px){.logo{display:none}.center-play{width:64px;height:64px}.back{padding:10px 13px}.bottom{align-items:center}.status{font-size:10px}}
+</style>
+</head>
+<body>
+<main class="player" id="player">
+  <div class="video-wrap">
+    <video id="video" playsinline webkit-playsinline controls preload="metadata" poster="https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/52dae4c7-2ab1-4bb9-ab1c-8100fd54e2f9/c900ae89-6f71-4f59-a3ad-48a281fa1b95?host=wbd-images.prod-vod.h264.io&partner=beamcom">
+      <source src="https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+      Seu navegador não conseguiu carregar o vídeo de demonstração.
+    </video>
+    <div class="shade"></div>
+  </div>
+  <header class="topbar">
+    <a class="back" href="https://sites.google.com/view/trialfriendswebtv/test-de-html?authuser=1" id="backLink" aria-label="Voltar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>VOLTAR</span>
+    </a>
+    <div class="logo">FRIENDS · PLAYER INDEPENDENTE</div>
+  </header>
+  <button class="center-play" id="play" aria-label="Reproduzir vídeo">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.8c0-.78.86-1.26 1.53-.85l10.1 6.2a1 1 0 0 1 0 1.7l-10.1 6.2A1 1 0 0 1 8 18.2V5.8Z"/></svg>
+  </button>
+  <footer class="bottom">
+    <div class="status">PLAYER DE DEMONSTRAÇÃO · VÍDEO DE TESTE</div>
+    <div class="controls">
+      <button class="icon-btn" id="fullscreen" aria-label="Tela cheia" title="Tela cheia">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+    </div>
+  </footer>
+  <div class="rotate" id="rotateNotice" role="status" aria-live="polite">
+    <div class="rotate-inner">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="18" y="8" width="28" height="48" rx="5" stroke="white" stroke-width="3"/><path d="M27 15h10M27 49h10" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="M8 28c2-8 8-14 16-16M8 28l1-9m-1 9 9-1M56 36c-2 8-8 14-16 16m16-16-1 9m1-9-9 1" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <strong>Vire o celular para continuar</strong>
+      <span>Gire o aparelho para a posição horizontal para assistir em tela cheia.</span>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+</main>
+<script>
+(function(){
+ const video=document.getElementById('video');
+ const play=document.getElementById('play');
+ const full=document.getElementById('fullscreen');
+ const toast=document.getElementById('toast');
+ let toastTimer;
+ function say(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2200)}
+ function isMobile(){return matchMedia('(max-width: 900px)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)}
+ async function enterFullscreen(){
+   try{
+     const target=document.documentElement;
+     if(target.requestFullscreen) await target.requestFullscreen({navigationUI:'hide'});
+     else if(video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+     else {say('Tela cheia não é suportada neste navegador.');return}
+     if(isMobile() && screen.orientation && screen.orientation.lock){
+       try{await screen.orientation.lock('landscape')}catch(e){document.body.classList.toggle('need-landscape',matchMedia('(orientation: portrait)').matches)}
+     }else if(isMobile() && matchMedia('(orientation: portrait)').matches){
+       document.body.classList.add('need-landscape');
+     }
+   }catch(e){say('O navegador não permitiu a tela cheia. Use o botão de tela cheia do próprio vídeo.')}
+ }
+ function leaveFullscreen(){
+   document.body.classList.remove('need-landscape');
+   if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+ }
+ play.addEventListener('click',()=>{video.play().catch(()=>say('Toque no vídeo para iniciar a reprodução.'));play.style.display='none'});
+ video.addEventListener('play',()=>play.style.display='none');
+ video.addEventListener('pause',()=>{if(!video.ended)play.style.display='grid'});
+ video.addEventListener('ended',()=>play.style.display='grid');
+ full.addEventListener('click',enterFullscreen);
+ document.addEventListener('fullscreenchange',()=>{
+   if(!document.fullscreenElement)document.body.classList.remove('need-landscape');
+   else if(isMobile() && matchMedia('(orientation: portrait)').matches && !(screen.orientation&&screen.orientation.type.startsWith('landscape')))document.body.classList.add('need-landscape');
+ });
+ window.addEventListener('orientationchange',()=>{
+   if(matchMedia('(orientation: landscape)').matches)document.body.classList.remove('need-landscape');
+   else if(document.fullscreenElement&&isMobile())document.body.classList.add('need-landscape');
+ });
+ const ep=new URLSearchParams(location.search).get('ep');
+ if(ep) document.title='Friends • Teste do player • Episódio '+ep;
+ document.getElementById('backLink').addEventListener('click',function(e){
+   if(history.length>1){e.preventDefault();history.back()}
+ });
+})();
+</script>
+</body>
+</html>
