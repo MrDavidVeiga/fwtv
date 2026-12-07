@@ -168,21 +168,7 @@ button{color:inherit}
 .overlay:hover .fullscreen-button,.overlay:focus-within .fullscreen-button{opacity:1}
 .fullscreen-button svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .fullscreen-button{opacity:1}
-.fullscreen-fallback{
-  position:absolute;z-index:8;top:70px;left:50%;transform:translateX(-50%);
-  display:flex;align-items:center;justify-content:center;gap:12px;
-  width:max-content;max-width:calc(100% - 32px);padding:11px 14px;
-  border:1px solid rgba(255,255,255,.22);border-radius:9px;
-  color:#fff;background:rgba(24,27,33,.94);backdrop-filter:blur(12px);
-  font-size:12px;line-height:1.4;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.45)
-}
-.fullscreen-fallback[hidden]{display:none!important}
-.standalone-button,.rotate-attempt{
-  flex:0 0 auto;border:1px solid rgba(255,255,255,.75);border-radius:5px;
-  background:#fff;color:#111;padding:9px 12px;font-size:11px;font-weight:800;
-  cursor:pointer;text-transform:uppercase;letter-spacing:.04em
-}
-.orientation-prompt{display:none}
+.fullscreen-button[hidden]{display:none!important}
 html:fullscreen,html:fullscreen body{width:100%;height:100%;overflow:hidden;background:#000}
 html:fullscreen .overlay{position:fixed;inset:0;width:100vw;height:100vh}
 
@@ -191,7 +177,6 @@ html:fullscreen .overlay{position:fixed;inset:0;width:100vw;height:100vh}
 }
 #video-overlay:fullscreen .modal-bottom,
 #video-overlay:-webkit-full-screen .modal-bottom{display:none!important}
-.overlay.cinema-mode .modal-bottom{display:none!important}
 #video-overlay:fullscreen .fullscreen-button,
 #video-overlay:fullscreen .close,
 #video-overlay:-webkit-full-screen .fullscreen-button,
@@ -233,27 +218,18 @@ html:fullscreen .overlay{position:fixed;inset:0;width:100vw;height:100vh}
   .fullscreen-button{top:9px;left:10px;width:40px;height:40px;opacity:1}
   .modal-bottom{bottom:10px;gap:7px;opacity:1;padding:6px 7px}
   .nav-button{padding:8px 9px;font-size:10px}
-  .fullscreen-fallback{top:59px;flex-direction:column;gap:8px;font-size:11px}
 }
 @media(max-width:900px) and (orientation:portrait){
-  .orientation-prompt{
-    position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:13px;padding:28px;
-    color:#fff;text-align:center;background:rgba(3,4,7,.97)
-  }
-  .orientation-prompt svg{width:74px;height:74px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:turn-phone 2.2s ease-in-out infinite}
-  .orientation-prompt strong{font-size:22px;letter-spacing:.01em}
-  .orientation-prompt span{max-width:260px;color:#c7cbd2;font-size:13px;line-height:1.5}
-  .rotate-attempt{margin-top:5px}
-  .player-wrap iframe{visibility:hidden}
-  .modal-bottom{display:none}
-  @keyframes turn-phone{0%,18%{transform:rotate(0)}65%,88%{transform:rotate(90deg)}100%{transform:rotate(90deg)}}
+  .player-wrap{position:absolute;left:0;right:0;top:50%;bottom:auto;width:100%;height:auto;aspect-ratio:16/9;transform:translateY(-50%)}
+  .player-wrap iframe{position:absolute;inset:0;width:100%;height:100%;visibility:visible}
+  .modal-bottom{display:none!important}
 }
 @media(max-width:900px) and (orientation:landscape){
-  .orientation-prompt{display:none!important}
+  .player-wrap{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;transform:none}
   .player-wrap iframe{visibility:visible}
-  .modal-bottom{display:flex}
+  .modal-bottom{display:none!important}
 }
+@media(max-width:900px){.modal-bottom{display:none!important}}
 @media(max-height:700px) and (min-width:701px){
   .hero{padding-top:22px;padding-bottom:24px}
   .hero-copy{padding-top:25px}
@@ -321,16 +297,6 @@ html:fullscreen .overlay{position:fixed;inset:0;width:100vw;height:100vh}
       <button class="close" id="close-modal" type="button" aria-label="Fechar vídeo">×</button>
     </div>
     <div class="player-wrap" id="player-wrap"></div>
-    <div class="orientation-prompt" id="orientation-prompt" aria-live="polite">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="7" width="24" height="46" rx="5"/><path d="M28 13h8M29 47h6"/><path d="M10 22a24 24 0 0 1 9-10M10 22l-1-8M10 22l8-1M54 42a24 24 0 0 1-9 10M54 42l1 8M54 42l-8 1"/></svg>
-      <strong>Vire o celular</strong>
-      <span>Para assistir, coloque o aparelho na horizontal.</span>
-      <button class="rotate-attempt" id="try-landscape" type="button">Tentar girar automaticamente</button>
-    </div>
-    <div class="fullscreen-fallback" id="fullscreen-fallback" hidden>
-      <span id="fullscreen-fallback-message">Este navegador não permite tela cheia para este tipo de player. O vídeo continua disponível nesta página.</span>
-      <button class="standalone-button" id="dismiss-fullscreen-fallback" type="button">Fechar aviso</button>
-    </div>
     <div class="modal-bottom">
       <button class="nav-button" id="prev-episode" type="button">← Anterior</button>
       <span class="modal-position" id="modal-position">1 / 24</span>
@@ -349,6 +315,8 @@ const modalPosition = document.getElementById('modal-position');
 const prevButton = document.getElementById('prev-episode');
 const nextButton = document.getElementById('next-episode');
 let activeEpisode = 0;
+const fullscreenButton = document.getElementById('fullscreen-player');
+if (!(overlay.requestFullscreen || overlay.webkitRequestFullscreen)) fullscreenButton.hidden = true;
 
 function buildEpisodeCard(ep, index) {
   const card = document.createElement('button');
@@ -405,9 +373,7 @@ EPISODES.forEach((ep, index) => grid.appendChild(buildEpisodeCard(ep, index)));
 function openEpisode(index) {
   activeEpisode = Math.max(0, Math.min(index, EPISODES.length - 1));
   const ep = EPISODES[activeEpisode];
-
   modalPosition.textContent = `${ep.number} / ${EPISODES.length}`;
-
   playerWrap.replaceChildren();
   const frame = document.createElement('iframe');
   frame.src = ep.video;
@@ -415,114 +381,54 @@ function openEpisode(index) {
   frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   frame.allowFullscreen = true;
+  frame.setAttribute('webkitallowfullscreen', '');
   playerWrap.appendChild(frame);
-
   prevButton.disabled = activeEpisode === 0;
   nextButton.disabled = activeEpisode === EPISODES.length - 1;
-  overlay.classList.remove('cinema-mode');
-  hideFullscreenFallback();
   overlay.classList.add('open');
   document.body.style.overflow = 'hidden';
-  document.getElementById('close-modal').focus();
-  // A tela cheia do Google Sites é bloqueada para incorporações HTML personalizadas.
-  // O botão de expansão abre o player em uma guia independente.
-}
-
-function showFullscreenFallback(message) {
-  const panel = document.getElementById('fullscreen-fallback');
-  const text = document.getElementById('fullscreen-fallback-message');
-  if (text && message) text.textContent = message;
-  if (panel) panel.hidden = false;
-}
-
-function hideFullscreenFallback() {
-  const panel = document.getElementById('fullscreen-fallback');
-  if (panel) panel.hidden = true;
 }
 
 async function togglePlayerFullscreen() {
   const activeFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
   const exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
-
   if (activeFullscreen) {
-    if (exitFullscreen) {
-      try { await exitFullscreen.call(document); } catch (_) {}
-    }
+    if (exitFullscreen) { try { await exitFullscreen.call(document); } catch (_) {} }
     return;
   }
-
-  // Em navegadores sem Fullscreen API (como Safari no iPhone),
-  // o botão alterna um modo expandido e esconde a paginação da página.
-  if (overlay.classList.contains('cinema-mode')) {
-    overlay.classList.remove('cinema-mode');
-    hideFullscreenFallback();
-    syncFullscreenControls();
-    return;
-  }
-
-  const standardRequest = overlay.requestFullscreen;
-  const webkitRequest = overlay.webkitRequestFullscreen;
-  const requestFullscreen = standardRequest || webkitRequest;
-
-  if (!requestFullscreen) {
-    overlay.classList.add('cinema-mode');
-    syncFullscreenControls();
-    const isIPhone = /iPhone|iPod/.test(navigator.userAgent);
-    showFullscreenFallback(
-      isIPhone
-        ? 'No iPhone, o Safari e os outros navegadores não permitem forçar tela cheia neste tipo de player nem ocultar a barra do navegador. Ative o modo expandido para ocultar a paginação; o vídeo continua nesta página.'
-        : 'Este navegador não oferece tela cheia para este player. O modo expandido oculta a paginação; o vídeo continua nesta página.'
-    );
-    return;
-  }
-
+  const requestFullscreen = overlay.requestFullscreen || overlay.webkitRequestFullscreen;
+  if (!requestFullscreen) return;
   try {
-    const result = standardRequest
-      ? standardRequest.call(overlay, { navigationUI: 'hide' })
-      : webkitRequest.call(overlay);
+    const result = overlay.requestFullscreen
+      ? overlay.requestFullscreen({ navigationUI: 'hide' })
+      : overlay.webkitRequestFullscreen();
     if (result && typeof result.then === 'function') await result;
-    hideFullscreenFallback();
-    try {
-      if (screen.orientation && screen.orientation.lock) {
-        await screen.orientation.lock('landscape');
-      }
-    } catch (_) {}
+    try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (_) {}
   } catch (_) {
-    overlay.classList.add('cinema-mode');
-    syncFullscreenControls();
-    showFullscreenFallback('O navegador recusou a tela cheia. O modo expandido oculta a paginação, mas não consegue remover a barra nativa do navegador.');
+    // O navegador pode negar tela cheia; não simulamos uma expansão.
   }
 }
 
 async function closeEpisode() {
   const activeFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
   const exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
-  if (activeFullscreen && exitFullscreen) {
-    try { await exitFullscreen.call(document); } catch (_) {}
-  }
-  overlay.classList.remove('open', 'cinema-mode');
+  if (activeFullscreen && exitFullscreen) { try { await exitFullscreen.call(document); } catch (_) {} }
+  overlay.classList.remove('open');
   playerWrap.replaceChildren();
   document.body.style.overflow = '';
-  hideFullscreenFallback();
   try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (_) {}
 }
 
 function syncFullscreenControls() {
   const isFullscreen = document.fullscreenElement === overlay || document.webkitFullscreenElement === overlay;
-  const isExpanded = isFullscreen || overlay.classList.contains('cinema-mode');
   const button = document.getElementById('fullscreen-player');
-  overlay.classList.toggle('is-fullscreen', isExpanded);
-  button.setAttribute('aria-label', isExpanded ? 'Sair da tela cheia' : 'Expandir player');
-  button.title = isExpanded ? 'Sair do modo expandido' : 'Tela cheia';
-  if (isFullscreen) hideFullscreenFallback();
+  button.setAttribute('aria-label', isFullscreen ? 'Sair da tela cheia' : 'Tela cheia');
+  button.title = isFullscreen ? 'Sair da tela cheia' : 'Tela cheia';
 }
-
 document.addEventListener('fullscreenchange', syncFullscreenControls);
 document.addEventListener('webkitfullscreenchange', syncFullscreenControls);
-
 document.getElementById('close-modal').addEventListener('click', closeEpisode);
 document.getElementById('fullscreen-player').addEventListener('click', togglePlayerFullscreen);
-document.getElementById('dismiss-fullscreen-fallback').addEventListener('click', hideFullscreenFallback);
 overlay.addEventListener('click', event => {
   if (event.target === overlay) closeEpisode();
 });
