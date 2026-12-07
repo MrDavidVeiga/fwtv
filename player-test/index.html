@@ -191,6 +191,7 @@ html:fullscreen .overlay{position:fixed;inset:0;width:100vw;height:100vh}
 }
 #video-overlay:fullscreen .modal-bottom,
 #video-overlay:-webkit-full-screen .modal-bottom{display:none!important}
+.overlay.cinema-mode .modal-bottom{display:none!important}
 #video-overlay:fullscreen .fullscreen-button,
 #video-overlay:fullscreen .close,
 #video-overlay:-webkit-full-screen .fullscreen-button,
@@ -418,6 +419,8 @@ function openEpisode(index) {
 
   prevButton.disabled = activeEpisode === 0;
   nextButton.disabled = activeEpisode === EPISODES.length - 1;
+  overlay.classList.remove('cinema-mode');
+  hideFullscreenFallback();
   overlay.classList.add('open');
   document.body.style.overflow = 'hidden';
   document.getElementById('close-modal').focus();
@@ -448,16 +451,27 @@ async function togglePlayerFullscreen() {
     return;
   }
 
+  // Em navegadores sem Fullscreen API (como Safari no iPhone),
+  // o botão alterna um modo expandido e esconde a paginação da página.
+  if (overlay.classList.contains('cinema-mode')) {
+    overlay.classList.remove('cinema-mode');
+    hideFullscreenFallback();
+    syncFullscreenControls();
+    return;
+  }
+
   const standardRequest = overlay.requestFullscreen;
   const webkitRequest = overlay.webkitRequestFullscreen;
   const requestFullscreen = standardRequest || webkitRequest;
 
   if (!requestFullscreen) {
+    overlay.classList.add('cinema-mode');
+    syncFullscreenControls();
     const isIPhone = /iPhone|iPod/.test(navigator.userAgent);
     showFullscreenFallback(
       isIPhone
-        ? 'No iPhone, o Safari e os outros navegadores não permitem forçar tela cheia neste tipo de player nem ocultar a barra do navegador. O vídeo continua nesta página.'
-        : 'Este navegador não oferece tela cheia para este player. O vídeo continua nesta página; use os controles normalmente.'
+        ? 'No iPhone, o Safari e os outros navegadores não permitem forçar tela cheia neste tipo de player nem ocultar a barra do navegador. Ative o modo expandido para ocultar a paginação; o vídeo continua nesta página.'
+        : 'Este navegador não oferece tela cheia para este player. O modo expandido oculta a paginação; o vídeo continua nesta página.'
     );
     return;
   }
@@ -474,7 +488,9 @@ async function togglePlayerFullscreen() {
       }
     } catch (_) {}
   } catch (_) {
-    showFullscreenFallback('O navegador recusou a solicitação de tela cheia. O vídeo continua nesta página.');
+    overlay.classList.add('cinema-mode');
+    syncFullscreenControls();
+    showFullscreenFallback('O navegador recusou a tela cheia. O modo expandido oculta a paginação, mas não consegue remover a barra nativa do navegador.');
   }
 }
 
@@ -484,7 +500,7 @@ async function closeEpisode() {
   if (activeFullscreen && exitFullscreen) {
     try { await exitFullscreen.call(document); } catch (_) {}
   }
-  overlay.classList.remove('open');
+  overlay.classList.remove('open', 'cinema-mode');
   playerWrap.replaceChildren();
   document.body.style.overflow = '';
   hideFullscreenFallback();
@@ -493,10 +509,11 @@ async function closeEpisode() {
 
 function syncFullscreenControls() {
   const isFullscreen = document.fullscreenElement === overlay || document.webkitFullscreenElement === overlay;
+  const isExpanded = isFullscreen || overlay.classList.contains('cinema-mode');
   const button = document.getElementById('fullscreen-player');
-  overlay.classList.toggle('is-fullscreen', isFullscreen);
-  button.setAttribute('aria-label', isFullscreen ? 'Sair da tela cheia' : 'Entrar em tela cheia');
-  button.title = isFullscreen ? 'Sair da tela cheia' : 'Tela cheia';
+  overlay.classList.toggle('is-fullscreen', isExpanded);
+  button.setAttribute('aria-label', isExpanded ? 'Sair da tela cheia' : 'Expandir player');
+  button.title = isExpanded ? 'Sair do modo expandido' : 'Tela cheia';
   if (isFullscreen) hideFullscreenFallback();
 }
 
