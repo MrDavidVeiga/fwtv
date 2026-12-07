@@ -44,7 +44,7 @@ body.need-landscape .topbar,body.need-landscape .bottom,body.need-landscape .cen
 <main class="player" id="player">
   <div class="video-wrap">
     <video id="video" playsinline webkit-playsinline controls preload="metadata" poster="https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/52dae4c7-2ab1-4bb9-ab1c-8100fd54e2f9/c900ae89-6f71-4f59-a3ad-48a281fa1b95?host=wbd-images.prod-vod.h264.io&partner=beamcom">
-      <source src="https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+      <source src="https://media.w3.org/2010/05/sintel/trailer.mp4" type="video/mp4">
       Seu navegador não conseguiu carregar o vídeo de demonstração.
     </video>
     <div class="shade"></div>
@@ -60,7 +60,7 @@ body.need-landscape .topbar,body.need-landscape .bottom,body.need-landscape .cen
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.8c0-.78.86-1.26 1.53-.85l10.1 6.2a1 1 0 0 1 0 1.7l-10.1 6.2A1 1 0 0 1 8 18.2V5.8Z"/></svg>
   </button>
   <footer class="bottom">
-    <div class="status">PLAYER DE DEMONSTRAÇÃO · VÍDEO DE TESTE</div>
+    <div class="status">PLAYER DE DEMONSTRAÇÃO · TRAILER SINTEL</div>
     <div class="controls">
       <button class="icon-btn" id="fullscreen" aria-label="Tela cheia" title="Tela cheia">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
@@ -106,6 +106,8 @@ body.need-landscape .topbar,body.need-landscape .bottom,body.need-landscape .cen
  video.addEventListener('play',()=>play.style.display='none');
  video.addEventListener('pause',()=>{if(!video.ended)play.style.display='grid'});
  video.addEventListener('ended',()=>play.style.display='grid');
+ video.addEventListener('error',()=>{say('Não foi possível carregar o vídeo. Verifique a conexão e tente novamente.');document.querySelector('.status').textContent='FALHA AO CARREGAR O VÍDEO DE TESTE';play.style.display='grid'});
+ video.addEventListener('loadeddata',()=>{document.querySelector('.status').textContent='VÍDEO CARREGADO · PRONTO PARA REPRODUZIR'});
  full.addEventListener('click',enterFullscreen);
  document.addEventListener('fullscreenchange',()=>{
    if(!document.fullscreenElement)document.body.classList.remove('need-landscape');
