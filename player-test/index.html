@@ -104,10 +104,7 @@ body.need-landscape .topbar,body.need-landscape .bottom,body.need-landscape .cen
    document.body.classList.remove('need-landscape');
    if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
  }
- play.addEventListener('click',()=>{video.play().catch(()=>say('Toque no vídeo para iniciar a reprodução.'));play.style.display='none'});
- video.addEventListener('play',()=>play.style.display='none');
- video.addEventListener('pause',()=>{if(!video.ended)play.style.display='grid'});
- video.addEventListener('ended',()=>play.style.display='grid');
+ play.addEventListener('click',()=>{video.contentWindow && video.contentWindow.focus();play.style.display='none'});
 
  full.addEventListener('click',enterFullscreen);
  document.addEventListener('fullscreenchange',()=>{
