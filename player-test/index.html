@@ -186,6 +186,16 @@ button{color:inherit}
 html:fullscreen,html:fullscreen body{width:100%;height:100%;overflow:hidden;background:#000}
 html:fullscreen .overlay{position:fixed;inset:0;width:100vw;height:100vh}
 
+#video-overlay:fullscreen,#video-overlay:-webkit-full-screen{
+  position:fixed;inset:0;width:100vw;height:100vh;padding:0;background:#000
+}
+#video-overlay:fullscreen .modal-bottom,
+#video-overlay:-webkit-full-screen .modal-bottom{display:none!important}
+#video-overlay:fullscreen .fullscreen-button,
+#video-overlay:fullscreen .close,
+#video-overlay:-webkit-full-screen .fullscreen-button,
+#video-overlay:-webkit-full-screen .close{opacity:1;visibility:visible}
+
 @media(max-width:1050px){
   .episodes{grid-template-columns:repeat(3,minmax(0,1fr))}
   .hero{padding-left:5vw;padding-right:5vw}
@@ -317,8 +327,8 @@ html:fullscreen .overlay{position:fixed;inset:0;width:100vw;height:100vh}
       <button class="rotate-attempt" id="try-landscape" type="button">Tentar girar automaticamente</button>
     </div>
     <div class="fullscreen-fallback" id="fullscreen-fallback" hidden>
-      <span>O Google Sites pode bloquear a saída do player na mesma guia. Se isso ocorrer, o vídeo continuará nesta incorporação.</span>
-      <button class="standalone-button" id="open-standalone-player" type="button">Tentar novamente</button>
+      <span id="fullscreen-fallback-message">Este navegador não permite tela cheia para este tipo de player. O vídeo continua disponível nesta página.</span>
+      <button class="standalone-button" id="dismiss-fullscreen-fallback" type="button">Fechar aviso</button>
     </div>
     <div class="modal-bottom">
       <button class="nav-button" id="prev-episode" type="button">← Anterior</button>
@@ -415,148 +425,87 @@ function openEpisode(index) {
   // O botão de expansão abre o player em uma guia independente.
 }
 
-function openStandalonePlayer() {
-  // No celular, reutiliza a guia atual para não criar uma nova aba.
-  // No computador, mantém a abertura em uma guia independente.
-  const mobileMode = window.matchMedia('(max-width: 900px)').matches || navigator.maxTouchPoints > 0;
-  let popup = null;
-  try {
-    popup = window.open('about:blank', mobileMode ? '_top' : '_blank');
-  } catch (_) {
-    popup = null;
-  }
-  if (!popup) {
-    const panel = document.getElementById('fullscreen-fallback');
-    if (panel) {
-      const message = panel.querySelector('span');
-      if (message) {
-        message.textContent = mobileMode
-          ? 'O Google Sites impediu a abertura do player na mesma guia. O vídeo continuará nesta janela incorporada.'
-          : 'O navegador bloqueou a nova guia. Permita pop-ups para abrir o player sem a interface do Google Sites.';
-      }
-      const retry = panel.querySelector('button');
-      if (retry) retry.textContent = mobileMode ? 'Tentar novamente' : 'Tentar novamente';
-      panel.hidden = false;
+function showFullscreenFallback(message) {
+  const panel = document.getElementById('fullscreen-fallback');
+  const text = document.getElementById('fullscreen-fallback-message');
+  if (text && message) text.textContent = message;
+  if (panel) panel.hidden = false;
+}
+
+function hideFullscreenFallback() {
+  const panel = document.getElementById('fullscreen-fallback');
+  if (panel) panel.hidden = true;
+}
+
+async function togglePlayerFullscreen() {
+  const activeFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+  const exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
+
+  if (activeFullscreen) {
+    if (exitFullscreen) {
+      try { await exitFullscreen.call(document); } catch (_) {}
     }
     return;
   }
 
-  const safeEpisodes = JSON.stringify(EPISODES).replace(/</g, '\\u003c');
-  const firstIndex = activeEpisode;
-  popup.document.open();
-  popup.document.write(`<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="dark"><meta name="theme-color" content="#000000">
-<title>Friends — Player</title>
-<style>
-:root{color-scheme:dark}*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif}
-#stage{position:fixed;inset:0;background:#000}
-#video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;display:block}
-.control{position:fixed;z-index:20;display:grid;place-items:center;width:46px;height:46px;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(15,17,22,.78);color:#fff;backdrop-filter:blur(12px);cursor:pointer;box-shadow:0 3px 18px #0007}
-.control svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#fs{top:14px;left:14px}#close{top:14px;right:14px;font-size:28px;line-height:1}
-#episode-controls{position:fixed;z-index:20;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #ffffff26;border-radius:9px;background:rgba(12,14,18,.78);backdrop-filter:blur(12px)}
-#episode-controls button{border:1px solid #ffffff35;border-radius:5px;background:#252932;color:#fff;padding:9px 13px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
-#episode-controls button:disabled{opacity:.35;cursor:not-allowed}
-#position{min-width:48px;text-align:center;color:#e3e5e9;font-size:11px;white-space:nowrap}
-#turn{display:none;position:fixed;z-index:30;inset:0;background:#050608;color:#fff;align-items:center;justify-content:center;flex-direction:column;gap:13px;text-align:center;padding:28px;font-family:Arial,Helvetica,sans-serif}
-#turn svg{width:76px;height:76px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:turn-phone 2.2s ease-in-out infinite}
-#turn strong{font-size:22px;letter-spacing:.01em}#turn span{max-width:275px;color:#c7cbd2;font-size:13px;line-height:1.55}
-#try-lock{margin-top:6px;border:1px solid #ffffff80;border-radius:6px;background:#fff;color:#111;padding:11px 15px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
-#hint{position:fixed;z-index:19;top:66px;left:14px;max-width:calc(100% - 28px);padding:8px 10px;border:1px solid #ffffff20;border-radius:7px;background:#14171dcc;color:#dce0e6;font-size:11px;line-height:1.4;opacity:1;transition:opacity .3s}
-html:fullscreen,html:fullscreen body{width:100%;height:100%;background:#000}
-@keyframes turn-phone{0%,18%{transform:rotate(0)}65%,88%,100%{transform:rotate(90deg)}}
-@media(max-width:900px) and (orientation:portrait){#turn{display:flex}#stage{visibility:hidden}#episode-controls{display:none}}
-@media(max-width:900px) and (orientation:landscape){#turn{display:none!important}#stage{visibility:visible}}
-@media(max-width:600px){.control{width:40px;height:40px}#fs{top:9px;left:9px}#close{top:9px;right:9px}#episode-controls{bottom:8px;gap:6px;padding:6px}#episode-controls button{padding:8px 10px;font-size:11px}}
-</style></head><body>
-<div id="stage"><iframe id="video" title="Reprodutor de vídeo" allow="autoplay; encrypted-media; fullscreen *; picture-in-picture" allowfullscreen webkitallowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-<button class="control" id="fs" type="button" aria-label="Entrar em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
-<button class="control" id="close" type="button" aria-label="Fechar player" title="Fechar">×</button>
-<div id="episode-controls"><button id="prev" type="button">← Anterior</button><span id="position"></span><button id="next" type="button">Próximo →</button></div>
-<div id="hint">Use este botão para colocar o player em tela cheia. Não use o botão de expansão do Google Drive.</div>
-<div id="turn"><svg viewBox="0 0 64 64"><rect x="20" y="7" width="24" height="46" rx="5"/><path d="M28 13h8M29 47h6M10 22a24 24 0 0 1 9-10M10 22l-1-8M10 22l8-1M54 42a24 24 0 0 1-9 10M54 42l1 8M54 42l-8 1"/></svg><strong>Vire o celular</strong><span>Gire o aparelho para a horizontal para assistir. Depois, use o botão de tela cheia.</span><button id="try-lock" type="button">Tentar girar automaticamente</button></div>
-<script>
-const EPISODES = ${safeEpisodes};
-const SAME_TAB = ${mobileMode};
-let current = ${firstIndex};
-const frame = document.getElementById('video');
-const pos = document.getElementById('position');
-const prev = document.getElementById('prev');
-const next = document.getElementById('next');
-function setEpisode(index){
-  current = Math.max(0, Math.min(index, EPISODES.length - 1));
-  frame.src = EPISODES[current].video;
-  pos.textContent = (current + 1) + ' / ' + EPISODES.length;
-  prev.disabled = current === 0;
-  next.disabled = current === EPISODES.length - 1;
-}
-async function enterFullscreen(){
-  try{
-    if(!document.fullscreenElement){
-      const req = document.documentElement.requestFullscreen({navigationUI:'hide'});
-      await req;
-      if(screen.orientation && typeof screen.orientation.lock === 'function'){
-        try{ await screen.orientation.lock('landscape'); }catch(_){ /* Girar manualmente quando não suportado. */ }
+  const standardRequest = overlay.requestFullscreen;
+  const webkitRequest = overlay.webkitRequestFullscreen;
+  const requestFullscreen = standardRequest || webkitRequest;
+
+  if (!requestFullscreen) {
+    const isIPhone = /iPhone|iPod/.test(navigator.userAgent);
+    showFullscreenFallback(
+      isIPhone
+        ? 'No iPhone, o Safari e os outros navegadores não permitem forçar tela cheia neste tipo de player nem ocultar a barra do navegador. O vídeo continua nesta página.'
+        : 'Este navegador não oferece tela cheia para este player. O vídeo continua nesta página; use os controles normalmente.'
+    );
+    return;
+  }
+
+  try {
+    const result = standardRequest
+      ? standardRequest.call(overlay, { navigationUI: 'hide' })
+      : webkitRequest.call(overlay);
+    if (result && typeof result.then === 'function') await result;
+    hideFullscreenFallback();
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock('landscape');
       }
-    }else if(document.exitFullscreen){
-      await document.exitFullscreen();
-      try{screen.orientation && screen.orientation.unlock && screen.orientation.unlock();}catch(_){}
-    }
-  }catch(_){
-    const h = document.getElementById('hint');
-    h.textContent = 'O navegador não permitiu a tela cheia. Gire o aparelho ou use o player nesta guia.';
+    } catch (_) {}
+  } catch (_) {
+    showFullscreenFallback('O navegador recusou a solicitação de tela cheia. O vídeo continua nesta página.');
   }
 }
-document.getElementById('fs').addEventListener('click', enterFullscreen);
-document.getElementById('try-lock').addEventListener('click', enterFullscreen);
-prev.addEventListener('click',()=>setEpisode(current-1));
-next.addEventListener('click',()=>setEpisode(current+1));
-document.getElementById('close').addEventListener('click',()=>{
-  if(!SAME_TAB && window.opener){
-    window.close();
-  }else if(history.length > 1){
-    history.back();
-  }else{
-    location.href = 'https://sites.google.com/view/trialfriendswebtv/test-de-html?authuser=1';
+
+async function closeEpisode() {
+  const activeFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+  const exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
+  if (activeFullscreen && exitFullscreen) {
+    try { await exitFullscreen.call(document); } catch (_) {}
   }
-});
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape' && document.fullscreenElement){document.exitFullscreen().catch(()=>{});}
-  if(e.key==='ArrowLeft' && current>0)setEpisode(current-1);
-  if(e.key==='ArrowRight' && current<EPISODES.length-1)setEpisode(current+1);
-});
-setEpisode(current);
-<\/script></body></html>`);
-  popup.document.close();
-}
-
-function togglePlayerFullscreen() {
-  // O modo expandido abre um player de nível superior, fora do iframe do Sites.
-  // Assim a navbar/aviso do Google Sites deixam de fazer parte da janela do player.
-  openStandalonePlayer();
-}
-
-function closeEpisode() {
   overlay.classList.remove('open');
   playerWrap.replaceChildren();
   document.body.style.overflow = '';
   hideFullscreenFallback();
-  if (document.fullscreenElement && document.exitFullscreen) {
-    document.exitFullscreen().catch(() => {});
-  }
   try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (_) {}
 }
 
-document.addEventListener('fullscreenchange', () => {
-  if (document.fullscreenElement) hideFullscreenFallback();
-});
+function syncFullscreenControls() {
+  const isFullscreen = document.fullscreenElement === overlay || document.webkitFullscreenElement === overlay;
+  const button = document.getElementById('fullscreen-player');
+  overlay.classList.toggle('is-fullscreen', isFullscreen);
+  button.setAttribute('aria-label', isFullscreen ? 'Sair da tela cheia' : 'Entrar em tela cheia');
+  button.title = isFullscreen ? 'Sair da tela cheia' : 'Tela cheia';
+  if (isFullscreen) hideFullscreenFallback();
+}
+
+document.addEventListener('fullscreenchange', syncFullscreenControls);
+document.addEventListener('webkitfullscreenchange', syncFullscreenControls);
 
 document.getElementById('close-modal').addEventListener('click', closeEpisode);
 document.getElementById('fullscreen-player').addEventListener('click', togglePlayerFullscreen);
-document.getElementById('open-standalone-player').addEventListener('click', openStandalonePlayer);
+document.getElementById('dismiss-fullscreen-fallback').addEventListener('click', hideFullscreenFallback);
 overlay.addEventListener('click', event => {
   if (event.target === overlay) closeEpisode();
 });
