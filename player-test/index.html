@@ -1,52 +1,581 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<title>Friends • Player</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Friends — Temporada 1</title>
+<link rel="preconnect" href="https://beam-images.warnermediacdn.com">
+<link rel="preconnect" href="https://drive.google.com">
 <style>
+:root{
+  color-scheme:dark;
+  --page:#08090c;
+  --text:#f7f7f8;
+  --muted:#c2c4c9;
+  --soft:#999da5;
+  --accent:#fff;
+  --line:rgba(255,255,255,.14);
+}
 *{box-sizing:border-box}
-html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
-.player{position:fixed;inset:0;background:#000}
-#drivePlayer{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
-#launchPlayer{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;border:0;padding:24px;background:linear-gradient(0deg,#000b,transparent 65%),url("https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/52dae4c7-2ab1-4bb9-ab1c-8100fd54e2f9/c900ae89-6f71-4f59-a3ad-48a281fa1b95?host=wbd-images.prod-vod.h264.io&partner=beamcom") center/cover no-repeat;color:#fff;cursor:pointer}
-.launch-content{display:grid;justify-items:center;gap:16px;text-align:center}
-.play-icon{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#111}
-.play-icon svg{width:30px;height:30px;margin-left:4px}
-.launch-label{font:700 12px Arial,Helvetica,sans-serif;letter-spacing:.2em;text-shadow:0 2px 10px #000}
-@media(max-width:600px){.play-icon{width:68px;height:68px}}
+html{margin:0;min-height:100%;background:var(--page);scroll-behavior:smooth}
+body{margin:0;min-height:100%;background:var(--page);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+button,a{font:inherit}
+button{color:inherit}
+.page{width:100%;overflow:hidden;background:var(--page)}
+
+/* Full-screen HBO Max-style series banner */
+.hero{
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  width:100%;
+  min-height:100vh;
+  min-height:100svh;
+  padding:clamp(24px,4.5vw,62px) clamp(22px,6.4vw,92px) clamp(34px,5.2vh,64px);
+  overflow:hidden;
+  background:#090b11;
+}
+.hero-art{position:absolute;inset:0;z-index:-2;overflow:hidden;background:#111}
+.hero-art picture,.hero-art img{display:block;width:100%;height:100%}
+.hero-art img{
+  object-fit:cover;
+  object-position:center 32%;
+  filter:brightness(.92);
+}
+.hero::before{
+  content:"";
+  position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(3,5,9,.92) 0%,rgba(3,5,9,.76) 28%,rgba(3,5,9,.36) 58%,rgba(3,5,9,.04) 100%),
+    linear-gradient(0deg,rgba(3,5,9,.96) 0%,rgba(3,5,9,.48) 29%,rgba(3,5,9,.06) 72%);
+}
+.back-link{
+  display:inline-flex;align-items:center;gap:9px;
+  width:max-content;
+  color:#fff;text-decoration:none;
+  font-size:13px;font-weight:800;letter-spacing:.075em;
+  text-transform:uppercase;
+  padding:10px 14px 10px 0;
+  text-shadow:0 1px 7px rgba(0,0,0,.8);
+  transition:opacity .2s,transform .2s;
+}
+.back-link:hover{opacity:.78;transform:translateX(-3px)}
+.back-arrow{font-size:23px;font-weight:400;line-height:1}
+.hero-copy{width:min(760px,100%);margin-top:auto;padding-top:clamp(55px,10vh,125px)}
+.brand{
+  margin:0 0 20px;
+  font-size:clamp(48px,8.2vw,104px);
+  line-height:.88;
+  letter-spacing:.055em;
+  font-weight:900;
+  color:#fff;
+  text-shadow:0 3px 30px rgba(0,0,0,.42);
+}
+.meta{
+  display:flex;align-items:center;flex-wrap:wrap;gap:0;
+  margin:0 0 22px;color:#f0f0f1;
+  font-size:clamp(12px,1.15vw,15px);font-weight:700;
+}
+.meta span{display:inline-flex;align-items:center;white-space:nowrap}
+.meta span+span::before{content:"";width:4px;height:4px;border-radius:50%;background:#d9d9dc;margin:0 13px}
+.synopsis{
+  max-width:700px;margin:0 0 21px;
+  color:#f1f1f2;font-size:clamp(14px,1.25vw,17px);
+  line-height:1.58;text-shadow:0 1px 10px rgba(0,0,0,.65);
+}
+.details{display:grid;gap:8px;max-width:760px;margin-bottom:24px}
+.detail-row{
+  display:flex;gap:8px;align-items:flex-start;
+  color:#f4f4f5;font-size:clamp(12px,1.05vw,14px);line-height:1.45;
+  text-shadow:0 1px 8px rgba(0,0,0,.75);
+}
+.detail-label{flex:0 0 auto;color:#c9cbd0;font-weight:700}
+.detail-value{color:#fff}
+.hero-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.action{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  border:0;border-radius:4px;padding:13px 21px;min-height:46px;
+  cursor:pointer;font-size:13px;font-weight:800;
+  transition:transform .18s,background .18s,opacity .18s;
+}
+.action:hover{transform:translateY(-2px)}
+.action-play-icon{width:17px;height:17px;display:block;fill:currentColor}
+.action.primary{background:#fff;color:#111}
+.action.primary:hover{background:#e8e8e8}
+.action.secondary{background:rgba(80,84,93,.74);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.action.secondary:hover{background:rgba(105,110,120,.85)}
+.hero-bottom-hint{position:absolute;right:clamp(20px,5vw,70px);bottom:38px;color:rgba(255,255,255,.7);font-size:10px;letter-spacing:.18em;text-transform:uppercase;writing-mode:vertical-rl}
+
+/* Episodes */
+.content{padding:34px clamp(18px,5vw,72px) 56px;background:var(--page)}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:0 0 22px}
+.section-title{margin:0;font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.02em}
+.count{font-size:12px;color:var(--soft);white-space:nowrap}
+.episodes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 18px;align-items:start}
+.episode{
+  display:flex;flex-direction:column;align-items:stretch;min-width:0;
+  padding:0;border:0;background:transparent;text-align:left;color:inherit;
+  cursor:pointer;border-radius:7px;overflow:hidden;
+  transition:transform .2s;
+}
+.episode:hover{transform:translateY(-4px)}
+.thumb{
+  position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;
+  border-radius:6px;background:#22252b;flex:0 0 auto;
+}
+.thumb img{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  object-fit:cover;object-position:center;
+  transition:transform .35s,filter .25s;
+}
+.episode:hover .thumb img{transform:scale(1.045);filter:brightness(.76)}
+.thumb.image-missing::after{
+  content:"Imagem indisponível";position:absolute;inset:0;
+  display:grid;place-items:center;color:#aeb2bb;font-size:12px;
+  background:linear-gradient(135deg,#292d35,#171a20);
+}
+.play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.68);border:1.5px solid rgba(255,255,255,.9);color:#fff;opacity:0;transition:opacity .2s,background .2s,transform .2s}
+.play svg{width:20px;height:20px;display:block;margin-left:3px;fill:currentColor}
+.episode:hover .play,.episode:focus-visible .play{opacity:1}
+.play:hover{background:rgba(0,0,0,.88)}
+.ep-number{margin:12px 0 6px;color:#bfc3cb;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.ep-title{margin:0 0 7px;color:#fff;font-size:14px;line-height:1.35;font-weight:800;min-height:2.7em}
+.ep-desc{margin:0;color:#b7bbc3;font-size:12px;line-height:1.5;height:4.5em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.episode:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.footer{border-top:1px solid var(--line);margin:0 clamp(18px,5vw,72px);padding:18px 0 28px;color:#777d87;font-size:11px}
+
+/* Edge-to-edge player lightbox. The Fullscreen API is attempted on open;
+   when the host iframe denies fullscreen, this still fills the entire embed area. */
+.overlay{position:fixed;inset:0;z-index:999999;background:#000;display:none;overflow:hidden;padding:0}
+.overlay.open{display:block}
+.modal{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000}
+.modal-top{position:absolute;top:14px;right:16px;z-index:6;display:flex;justify-content:flex-end;pointer-events:none}
+.modal-copy{display:none}
+.close{pointer-events:auto;width:44px;height:44px;border:1px solid rgba(255,255,255,.25);border-radius:50%;color:#fff;background:rgba(20,22,27,.72);backdrop-filter:blur(10px);font-size:28px;cursor:pointer;line-height:1;box-shadow:0 2px 18px rgba(0,0,0,.35)}
+.close:hover{background:rgba(70,74,82,.9)}
+.player-wrap{position:absolute;inset:0;width:100%;height:100%;background:#000;aspect-ratio:auto;max-height:none;min-height:0}
+.player-wrap iframe{width:100%;height:100%;border:0;display:block;background:#000}
+.modal-bottom{position:absolute;left:50%;bottom:16px;z-index:5;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 10px;border:1px solid rgba(255,255,255,.14);border-radius:8px;background:rgba(18,20,25,.68);backdrop-filter:blur(12px);pointer-events:none;opacity:0;transition:opacity .2s}
+.overlay:hover .modal-bottom,.overlay:focus-within .modal-bottom{opacity:1}
+.nav-button{pointer-events:auto;border:1px solid rgba(255,255,255,.2);border-radius:5px;background:rgba(32,36,43,.92);color:#fff;padding:9px 13px;cursor:pointer;font-size:12px;font-weight:800;white-space:nowrap}
+.nav-button:hover{background:#454b56}
+.nav-button:disabled{opacity:.35;cursor:not-allowed}
+.modal-position{font-size:11px;color:#d4d7dd;white-space:nowrap}
+.fullscreen-button{position:absolute;top:14px;left:16px;z-index:6;width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.25);border-radius:50%;color:#fff;background:rgba(20,22,27,.72);backdrop-filter:blur(10px);cursor:pointer;opacity:.0;transition:opacity .2s}
+.overlay:hover .fullscreen-button,.overlay:focus-within .fullscreen-button{opacity:1}
+.fullscreen-button svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fullscreen-button{opacity:1}
+.fullscreen-fallback{
+  position:absolute;z-index:8;top:70px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  width:max-content;max-width:calc(100% - 32px);padding:11px 14px;
+  border:1px solid rgba(255,255,255,.22);border-radius:9px;
+  color:#fff;background:rgba(24,27,33,.94);backdrop-filter:blur(12px);
+  font-size:12px;line-height:1.4;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.45)
+}
+.fullscreen-fallback[hidden]{display:none!important}
+.standalone-button,.rotate-attempt{
+  flex:0 0 auto;border:1px solid rgba(255,255,255,.75);border-radius:5px;
+  background:#fff;color:#111;padding:9px 12px;font-size:11px;font-weight:800;
+  cursor:pointer;text-transform:uppercase;letter-spacing:.04em
+}
+.orientation-prompt{display:none}
+html:fullscreen,html:fullscreen body{width:100%;height:100%;overflow:hidden;background:#000}
+html:fullscreen .overlay{position:fixed;inset:0;width:100vw;height:100vh}
+
+@media(max-width:1050px){
+  .episodes{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hero{padding-left:5vw;padding-right:5vw}
+  .hero-copy{width:min(700px,90%)}
+}
+@media(max-width:700px){
+  .hero{padding:20px 20px 34px;min-height:100vh;min-height:100svh}
+  .hero-art img{object-position:center center}
+  .hero::before{
+    background:
+      linear-gradient(0deg,rgba(3,5,9,.98) 0%,rgba(3,5,9,.82) 39%,rgba(3,5,9,.26) 100%),
+      linear-gradient(90deg,rgba(3,5,9,.35),rgba(3,5,9,.05));
+  }
+  .hero-copy{width:100%;padding-top:54px}
+  .brand{font-size:clamp(48px,14vw,76px);margin-bottom:16px}
+  .meta{margin-bottom:16px;row-gap:9px}
+  .meta span+span::before{margin:0 9px}
+  .synopsis{font-size:14px;line-height:1.5;margin-bottom:17px}
+  .details{gap:7px;margin-bottom:19px}
+  .detail-row{font-size:12px;line-height:1.4}
+  .hero-bottom-hint{display:none}
+  .content{padding:26px 15px 42px}
+  .episodes{grid-template-columns:repeat(2,minmax(0,1fr));gap:23px 12px}
+  .section-head{align-items:center;margin-bottom:17px}
+  .section-title{font-size:22px}
+  .count{font-size:11px}
+  .ep-title{font-size:13px;min-height:2.7em}
+  .ep-desc{height:6em;-webkit-line-clamp:4;font-size:11px}
+  .overlay{padding:0}
+  .modal{inset:0;width:100%;height:100%}
+  .player-wrap{position:absolute;inset:0;width:100%;height:100%;}
+  .modal-top{top:9px;right:10px}
+  .close{width:40px;height:40px}
+  .fullscreen-button{top:9px;left:10px;width:40px;height:40px;opacity:1}
+  .modal-bottom{bottom:10px;gap:7px;opacity:1;padding:6px 7px}
+  .nav-button{padding:8px 9px;font-size:10px}
+  .fullscreen-fallback{top:59px;flex-direction:column;gap:8px;font-size:11px}
+}
+@media(max-width:900px) and (orientation:portrait){
+  .orientation-prompt{
+    position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:13px;padding:28px;
+    color:#fff;text-align:center;background:rgba(3,4,7,.97)
+  }
+  .orientation-prompt svg{width:74px;height:74px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:turn-phone 2.2s ease-in-out infinite}
+  .orientation-prompt strong{font-size:22px;letter-spacing:.01em}
+  .orientation-prompt span{max-width:260px;color:#c7cbd2;font-size:13px;line-height:1.5}
+  .rotate-attempt{margin-top:5px}
+  .player-wrap iframe{visibility:hidden}
+  .modal-bottom{display:none}
+  @keyframes turn-phone{0%,18%{transform:rotate(0)}65%,88%{transform:rotate(90deg)}100%{transform:rotate(90deg)}}
+}
+@media(max-width:900px) and (orientation:landscape){
+  .orientation-prompt{display:none!important}
+  .player-wrap iframe{visibility:visible}
+  .modal-bottom{display:flex}
+}
+@media(max-height:700px) and (min-width:701px){
+  .hero{padding-top:22px;padding-bottom:24px}
+  .hero-copy{padding-top:25px}
+  .brand{font-size:clamp(48px,6vw,74px);margin-bottom:12px}
+  .synopsis{margin-bottom:13px;line-height:1.42}
+  .details{gap:5px;margin-bottom:14px}
+  .detail-row{font-size:12px}
+}
+@media(hover:none){.play{opacity:1;width:42px;height:42px}.play svg{width:17px;height:17px}.fullscreen-button,.modal-bottom{opacity:1}}
 </style>
 </head>
 <body>
-<main class="player">
-  <iframe id="drivePlayer"
-    src="about:blank"
-    title="Vídeo de Friends hospedado no Google Drive"
-    allow="autoplay; fullscreen; picture-in-picture"
-    allowfullscreen
-    referrerpolicy="no-referrer-when-downgrade"></iframe>
+<div class="page">
+  <header class="hero" id="top">
+    <div class="hero-art" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 575px)" srcset="https://beam-images.warnermediacdn.com/2024-09/img_hero_friends.jpg?host=wbd-dotcom-drupal-prd-us-east-1.s3.amazonaws.com&w=575">
+        <img id="hero-image" src="https://beam-images.warnermediacdn.com/2024-09/hero-dsk-v3.jpg?host=wbd-dotcom-drupal-prd-us-east-1.s3.amazonaws.com&w=3776" alt="" fetchpriority="high" referrerpolicy="strict-origin-when-cross-origin">
+      </picture>
+    </div>
 
-  <button id="launchPlayer" type="button" aria-label="Assistir agora">
-    <span class="launch-content">
-      <span class="play-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.8c0-.78.86-1.26 1.53-.85l10.1 6.2a1 1 0 0 1 0 1.7l-10.1 6.2A1 1 0 0 1 8 18.2V5.8Z"/></svg>
-      </span>
-      <span class="launch-label">ASSISTIR AGORA</span>
-    </span>
-  </button>
-</main>
+    <a class="back-link" href="https://sites.google.com/view/trialfriendswebtv/home?authuser=1" target="_top" rel="noopener">
+      <span class="back-arrow" aria-hidden="true">❮</span><span>VOLTAR</span>
+    </a>
+
+    <div class="hero-copy">
+      <h1 class="brand">FRIENDS</h1>
+      <div class="meta" aria-label="Informações da série">
+        <span>1994</span><span>12</span><span>10 Temporadas</span><span>Sitcom</span>
+      </div>
+
+      <p class="synopsis">Esta sitcom de sucesso segue as alegres desventuras de seis amigos de 20 e poucos anos enquanto eles navegam nas armadilhas do trabalho, da vida e do amor na Manhattan dos anos 1990.</p>
+
+      <div class="details">
+        <div class="detail-row"><span class="detail-label">Estrelando:</span><span class="detail-value">Jennifer Aniston, Courteney Cox, Lisa Kudrow, Matt LeBlanc, Matthew Perry, David Schwimmer</span></div>
+        <div class="detail-row"><span class="detail-label">Criadores:</span><span class="detail-value">David Crane, Marta Kauffman</span></div>
+        <div class="detail-row"><span class="detail-label">Áudio:</span><span class="detail-value">Inglês, Português</span></div>
+        <div class="detail-row"><span class="detail-label">Legenda:</span><span class="detail-value">Inglês, Português</span></div>
+      </div>
+
+      <div class="hero-actions">
+        <button class="action primary" id="play-first" type="button"><svg class="action-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.7c0-.78.85-1.25 1.5-.83l10.2 6.3a.98.98 0 0 1 0 1.66l-10.2 6.3A.98.98 0 0 1 8 18.3V5.7Z"/></svg> Assistir episódio 1</button>
+        <button class="action secondary" id="go-episodes" type="button">Ver episódios</button>
+      </div>
+    </div>
+    <div class="hero-bottom-hint" aria-hidden="true">Friends · Temporada 1</div>
+  </header>
+
+  <main class="content" id="episodes-section">
+    <div class="section-head">
+      <h2 class="section-title">Episódios</h2>
+      <div class="count">Temporada 1 · 24 episódios</div>
+    </div>
+    <div class="episodes" id="episode-grid" aria-label="Lista de episódios da primeira temporada"></div>
+  </main>
+  <footer class="footer">FRIENDS · Temporada 1</footer>
+</div>
+
+<div class="overlay" id="video-overlay" role="dialog" aria-modal="true" aria-label="Reprodutor em tela cheia">
+  <div class="modal">
+    <button class="fullscreen-button" id="fullscreen-player" type="button" aria-label="Abrir player sem a interface do Google Sites" title="Abrir player sem os elementos do Google Sites">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+    </button>
+    <div class="modal-top">
+      <button class="close" id="close-modal" type="button" aria-label="Fechar vídeo">×</button>
+    </div>
+    <div class="player-wrap" id="player-wrap"></div>
+    <div class="orientation-prompt" id="orientation-prompt" aria-live="polite">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="7" width="24" height="46" rx="5"/><path d="M28 13h8M29 47h6"/><path d="M10 22a24 24 0 0 1 9-10M10 22l-1-8M10 22l8-1M54 42a24 24 0 0 1-9 10M54 42l1 8M54 42l-8 1"/></svg>
+      <strong>Vire o celular</strong>
+      <span>Para assistir, coloque o aparelho na horizontal.</span>
+      <button class="rotate-attempt" id="try-landscape" type="button">Tentar girar automaticamente</button>
+    </div>
+    <div class="fullscreen-fallback" id="fullscreen-fallback" hidden>
+      <span>O Google Sites pode bloquear a saída do player na mesma guia. Se isso ocorrer, o vídeo continuará nesta incorporação.</span>
+      <button class="standalone-button" id="open-standalone-player" type="button">Tentar novamente</button>
+    </div>
+    <div class="modal-bottom">
+      <button class="nav-button" id="prev-episode" type="button">← Anterior</button>
+      <span class="modal-position" id="modal-position">1 / 24</span>
+      <button class="nav-button" id="next-episode" type="button">Próximo →</button>
+    </div>
+  </div>
+</div>
+
 <script>
-(function(){
-  const player=document.getElementById('drivePlayer');
-  const launch=document.getElementById('launchPlayer');
-  const drivePreviewUrl='https://drive.google.com/file/d/1JECh4eX6BLRm0HwfinxqCI_MPwKd0nCg/preview';
+const EPISODES = [{"number":1,"title":"Aquele onde Monica consegue uma colega de quarto","description":"Rachel foge de seu casamento e encontra os amigos na cafeteria. Ross está deprimido com o divórcio, mas ainda tem uma queda por Rachel.","video":"https://drive.google.com/file/d/1LHBD7885kkb6dnq5HCzsI1UIB0Ba0Ynk/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/0e33e070-5a45-425a-b655-9d7a7a6658ba/b494ed3c-60da-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/0e33e070-5a45-425a-b655-9d7a7a6658ba/b974f1c8-60da-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/0e33e070-5a45-425a-b655-9d7a7a6658ba/b8e5f832-60da-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":2,"title":"Aquele da ultrassom no final","description":"A ex-mulher lésbica de Ross está grávida de seu filho e ele não gosta que ela escolha um sobrenome para o bebê.","video":"https://drive.google.com/file/d/1hmbzdkBYtwKVV8IDrTWkex9SpGQrO1ku/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/fe25f4c9-e325-4ba3-a5fe-7fe5b24cf4aa/bfd9bafeea463e5ebbd3eb5df90a728b09c88643.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/fe25f4c9-e325-4ba3-a5fe-7fe5b24cf4aa/04b9f0b0-5c69-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/fe25f4c9-e325-4ba3-a5fe-7fe5b24cf4aa/00ec94f1-5c69-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":3,"title":"Aquele d o dedão","description":"Uma empresa de refrigerantes dá a Phoebe US $ 7 mil depois que ela encontra um polegar desmembrado em uma lata de refrigerante.","video":"https://drive.google.com/file/d/1RZ1Qr45bT5T2a2rTMPUoAeSSxB9aLDb-/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/44805ae8-7771-4238-ad89-2c629a30db4d/e46514d2-5d84-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/44805ae8-7771-4238-ad89-2c629a30db4d/6303d7a1-5ae9-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/44805ae8-7771-4238-ad89-2c629a30db4d/461a69f7-5ae9-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":4,"title":"Aquele com George Stephanopoulos","description":"Um entregador acidentalmente traz uma pizza destinada a George Stephanopoulos, que mora em frente às garotas.","video":"https://drive.google.com/file/d/16yTln2T5H9s6PAHTuwEDiNnGgvC6x1eo/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/fe967a9d-4b58-4607-a6b4-3a0f76608ff3/06bf9d26-5e1c-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/fe967a9d-4b58-4607-a6b4-3a0f76608ff3/6f20f4fd-5c6f-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/fe967a9d-4b58-4607-a6b4-3a0f76608ff3/6d014946-5c6f-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":5,"title":"Aquele com o sabão em pó da Alemanha Oriental","description":"Ross ajuda Rachel a lavar a roupa e considera a noite um primeiro encontro. Joey faz Monica se passar por sua nova namorada.","video":"https://drive.google.com/file/d/1jw8MYoTgduCnztbap8C9ZYOV48KsIdch/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/5e91e9d9-08ad-4986-beeb-fe58901816af/2061fbf5-5dff-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/5e91e9d9-08ad-4986-beeb-fe58901816af/f4ddf0c6-5aaa-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/5e91e9d9-08ad-4986-beeb-fe58901816af/f5d6f735-5aaa-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":6,"title":"Aquele com o traseiro","description":"Joey consegue sua grande chance no filme quando é contratado para ser o dublê de Al Pacino.","video":"https://drive.google.com/file/d/16NhTGKmLR5ChfXPaHKE9PushY_FJYr_Y/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/206f673e-809d-4320-a3c3-2314e1da5f96/e4073d7e-5d84-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/206f673e-809d-4320-a3c3-2314e1da5f96/9c5ec311-5a7a-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/206f673e-809d-4320-a3c3-2314e1da5f96/3a92dd3f-5a79-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":7,"title":"Aquele com o Bl e c a ute","description":"Durante um blecaute em toda a cidade, Ross tenta dizer a Rachel que gosta dela.","video":"https://drive.google.com/file/d/1Gk11Ck_FX0-E3AZBFXdefW0mR2CcimYV/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/f2e3065c-9ebd-4ff9-a0d0-b5dfadf6764f/44c9b3d3-5dbf-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/f2e3065c-9ebd-4ff9-a0d0-b5dfadf6764f/2423bab8-5b1b-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/f2e3065c-9ebd-4ff9-a0d0-b5dfadf6764f/1eb7a3bd-5b1b-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":8,"title":"Aquele em que a Vovó morre duas vezes","description":"Monica e Ross choram a morte de sua avó. Chandler questiona sua sexualidade.","video":"https://drive.google.com/file/d/1xDtvaZwQtlBz9aaUPNCq6DaRj3J2bTu2/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/65155627-239d-4312-b414-3beca0d3aea6/ca222124-5da7-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/65155627-239d-4312-b414-3beca0d3aea6/062c32f5-5b13-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/65155627-239d-4312-b414-3beca0d3aea6/03dd604f-5b13-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":9,"title":"Aquele em que o Vira-Lata escapa","description":"O primeiro jantar de Ação de Graças de Monica para a turma queima quando todos correm para o telhado para ver o balão do Vira-Lata f o g e do desfile.","video":"https://drive.google.com/file/d/1UdhAk1eSGk0iDlRAx_YT8ISAbZZ5OFs7/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/397393b1-e239-4fe5-a55a-ff728d555639/83d4e10c-5e13-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/397393b1-e239-4fe5-a55a-ff728d555639/e2bd80cc-5a8e-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/397393b1-e239-4fe5-a55a-ff728d555639/dfe114be-5a8e-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":10,"title":"Aquele com o Macaco","description":"A turma faz e depois quebra um pacto para comemorar o R é veillon sem encontros . O solitário Ross arranja um colega de quarto: um macaco chamado Marcel.","video":"https://drive.google.com/file/d/12Cfog1xSK4nKk-mqJHk4aKm8QoDInvdp/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/021e3c0a-c705-469e-aa24-4c5e2212467b/236e4fcb-5dc0-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/021e3c0a-c705-469e-aa24-4c5e2212467b/778cbd5c-5b1f-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/021e3c0a-c705-469e-aa24-4c5e2212467b/767d975f-5b1f-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":11,"title":"Aquele com a Sra. Bing","description":"Quando a mãe romancista de Chandler vem a Nova York para visitá-lo, Joey a pega se beijando com Ross.","video":"https://drive.google.com/file/d/1a4LO2IbJsuY0Mmvlr228ARJZd5tJ3VoE/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/572e67fe-edd7-4882-8716-134bc3df5298/a3eba499-5e39-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/572e67fe-edd7-4882-8716-134bc3df5298/81e571e4-5af1-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/572e67fe-edd7-4882-8716-134bc3df5298/5e61f4a4-5af1-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":12,"title":"Aquele com uma dúzia de lasanhas","description":"Monica dá a Paolo uma das dezenas de lasanhas que fez para a tia, que não quer mais porque tem carne.","video":"https://drive.google.com/file/d/17nKo7ipACW3c0ZbIyJuuhj1aQe-_as0U/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/324b9204-cdc8-413b-84c8-2a697ee050eb/f3ebc899-5dba-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/324b9204-cdc8-413b-84c8-2a697ee050eb/49f52523-5aef-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/324b9204-cdc8-413b-84c8-2a697ee050eb/48945ca1-5aef-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":13,"title":"Aquele d os se i o s","description":"Chandler acidentalmente vê Rachel andando de topless após o banho, então Rachel tenta igualar o placar.","video":"https://drive.google.com/file/d/1Sa56DV2-xTLtOGyYHJeSYwdMG0bfCEl_/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/9a04bc6b-9b05-4f00-ac88-e93b75a8ee2a/c2da378c-5d7d-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/9a04bc6b-9b05-4f00-ac88-e93b75a8ee2a/6af0dfcf-5a9d-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/9a04bc6b-9b05-4f00-ac88-e93b75a8ee2a/6a35a588-5a9d-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":14,"title":"Aquele d os corações doces","description":"Joey ajeit a Chandler e Janice, e Ross encontra Carol e Susan no Dia dos Namorados.","video":"https://drive.google.com/file/d/1DkUWh3FKNcHVCB6r8t-vCRTNdJZ8uxqW/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/74afe2b0-5ab4-4c9e-a741-320e0d5143df/cff19d78-60d6-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/74afe2b0-5ab4-4c9e-a741-320e0d5143df/cf2721bb-60d6-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/74afe2b0-5ab4-4c9e-a741-320e0d5143df/d212f6e2-60d6-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":15,"title":"Aquele com o cara chapado","description":"Monica prepara uma refeição gourmet para um dono de restaurante que procura um novo chef, mas, infelizmente, ele está chapado.","video":"https://drive.google.com/file/d/1tk9udQuTjpaEWAb9BXh3oA7MCCivQmi9/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/7040c877-a7c0-4a84-8560-3e9a161db151/5cfe787f-5da2-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/7040c877-a7c0-4a84-8560-3e9a161db151/85994fc8-5a73-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/7040c877-a7c0-4a84-8560-3e9a161db151/811a303e-5a73-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":16,"title":"Aquele com as duas partes: Parte 1","description":"Joey se apaixona pela irmã gêmea de Phoebe, fazendo Phoebe se sentir negligenciada. Ross frequenta as aulas de Lamaze com Carol e Susan.","video":"https://drive.google.com/file/d/1G07OblbQKEp2L_EkdFeRIkKO1icMpoTD/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/77f36cfd-9cb6-4499-b6e0-5f9cc205edaa/aae4f302-5dec-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/77f36cfd-9cb6-4499-b6e0-5f9cc205edaa/22801293-5af5-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/77f36cfd-9cb6-4499-b6e0-5f9cc205edaa/230aedc3-5af5-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":17,"title":"Aquele com as duas partes: Parte 2","description":"Quando Rachel torce o tornozelo e não tem seguro, ela convence Monica a trocar de identidade para que ela possa usar o convênio de Monica.","video":"https://drive.google.com/file/d/1BrRS2mTFvOD2t0ZyGn4THs1lpwnif-ai/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/6d96f669-a332-4dc2-802a-08bdfbbfcfa0/706d5754-5d98-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/6d96f669-a332-4dc2-802a-08bdfbbfcfa0/def43044-5b20-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/6d96f669-a332-4dc2-802a-08bdfbbfcfa0/db2797ca-5b20-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":18,"title":"Aquele com todo o pôquer","description":"Rachel é entrevistada para um emprego como assistente de compras na Saks Fifth Avenue. As mulheres enfrentam os homens em um jogo de pôquer não muito amigável.","video":"https://drive.google.com/file/d/1HcAGsubtihEIZlH15V5qF7n5zFlaHuvD/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/d0ad6d79-9ebf-437f-85b4-b650bcc9b44e/d60bf43f-5e31-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/d0ad6d79-9ebf-437f-85b4-b650bcc9b44e/35cbf32f-5b25-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/d0ad6d79-9ebf-437f-85b4-b650bcc9b44e/33df656a-5b25-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":19,"title":"Aquele em que o macaco foge","description":"A gangue procura por Marcel, que escapuliu do apartamento enquanto Rachel cuidava dele.","video":"https://drive.google.com/file/d/1fQMfeOlXTupnr--WpT3e_LpPcN7oVLms/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/a18f065c-32a9-43fa-bf27-34429d5ab6ef/04945c04-5df0-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/a18f065c-32a9-43fa-bf27-34429d5ab6ef/60c2abe5-5a78-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/a18f065c-32a9-43fa-bf27-34429d5ab6ef/621ff188-5a78-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":20,"title":"Aquele com o Ortodontista Maligno","description":"Rachel e Barry começam a namorar novamente, embora ele esteja noivo de Mindy, que deseja que Rachel seja sua dama de honra.","video":"https://drive.google.com/file/d/1_YNmrFtrb8BZXaywXVhquCbPteTG2WqN/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/ba9fe173-ca8c-4ddc-8419-697e543c4229/efb26f0f-5dbb-11ee-b8be-02bc7d6f97c1.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/ba9fe173-ca8c-4ddc-8419-697e543c4229/692735d0-5c6a-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/ba9fe173-ca8c-4ddc-8419-697e543c4229/670bcfd4-5c6a-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":21,"title":"Aquele com a Falsa Monica","description":"Quando o cartão de crédito de Monica é roubado, ela decide prender o ladrão.","video":"https://drive.google.com/file/d/12nXXSIPhsSxlgCAPn83TfPwA_76H-mw_/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/e1878d05-ffc4-41b7-b999-14d296a553cb/d739bd60-5dc5-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/e1878d05-ffc4-41b7-b999-14d296a553cb/4fd9033b-5b1f-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/e1878d05-ffc4-41b7-b999-14d296a553cb/303a60b6-5b1f-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":22,"title":"Aquele do Nojinho","description":"Depois de perder a virgindade com ela, o namorado de Monica revela que está no último ano do ensino médio. Phoebe trabalha como secretária de Chandler.","video":"https://drive.google.com/file/d/1D43rFEAcGBJI13SOS9gTN4wlXMIGNgwA/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/1a41a397-bc97-428e-8eac-8ea5557d6c93/46b66cdb-5db8-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/1a41a397-bc97-428e-8eac-8ea5557d6c93/1a606d71-5a73-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/1a41a397-bc97-428e-8eac-8ea5557d6c93/176ca8f4-5a73-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":23,"title":"Aquele com o Nascimento","description":"Carol entra em trabalho de parto enquanto Ross, Phoebe e Susan ficam trancados em um armário.","video":"https://drive.google.com/file/d/1bD1WSoEY5R_W8XeASL7vjptkcrdNKB5H/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/c7299335-8907-45f5-8efe-a68fb502665e/a0a884dc-5dbb-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/c7299335-8907-45f5-8efe-a68fb502665e/2b4cd64f-5af4-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/c7299335-8907-45f5-8efe-a68fb502665e/29621e37-5af4-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"},{"number":24,"title":"Aquele em que Rachel descobre","description":"Durante a festa de aniversário de Rachel, Chandler acidentalmente deixa escapar que Ross está apaixonado por ela.","video":"https://drive.google.com/file/d/1I7UhJ1yL8uaMXEuWpub13gvcphx2nDKo/preview","image":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/6027acf0-d2d5-4f1e-b023-9b2224c51f0c/b8680c69-5dbe-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/6027acf0-d2d5-4f1e-b023-9b2224c51f0c/3a3beb38-5b0a-11ee-a42d-12adcdd08855.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom","imageFallback2":"https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/6027acf0-d2d5-4f1e-b023-9b2224c51f0c/3a17e877-5b0a-11ee-a666-0a509673f275.jpg?host=wbd-images.prod-vod.h264.io&partner=beamcom"}];
 
-  launch.addEventListener('click',function(){
-    player.src=drivePreviewUrl+'?autoplay=1';
-    launch.remove();
+const grid = document.getElementById('episode-grid');
+const overlay = document.getElementById('video-overlay');
+const playerWrap = document.getElementById('player-wrap');
+const modalPosition = document.getElementById('modal-position');
+const prevButton = document.getElementById('prev-episode');
+const nextButton = document.getElementById('next-episode');
+let activeEpisode = 0;
+
+function buildEpisodeCard(ep, index) {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'episode';
+  card.setAttribute('aria-label', `Assistir episódio ${ep.number}: ${ep.title}`);
+
+  const thumb = document.createElement('span');
+  thumb.className = 'thumb';
+
+  const img = document.createElement('img');
+  img.src = ep.image;
+  img.alt = `Friends — episódio ${ep.number}`;
+  img.loading = index < 4 ? 'eager' : 'lazy';
+  img.decoding = 'async';
+  img.referrerPolicy = 'strict-origin-when-cross-origin';
+  img.dataset.fallbacks = JSON.stringify([ep.imageFallback, ep.imageFallback2].filter(Boolean));
+  img.addEventListener('error', () => {
+    const fallbacks = JSON.parse(img.dataset.fallbacks || '[]');
+    if (fallbacks.length) {
+      img.src = fallbacks.shift();
+      img.dataset.fallbacks = JSON.stringify(fallbacks);
+    } else {
+      thumb.classList.add('image-missing');
+      img.style.display = 'none';
+    }
   });
-})();
+
+  const play = document.createElement('span');
+  play.className = 'play';
+  play.setAttribute('aria-hidden', 'true');
+  play.innerHTML = '<svg viewBox="0 0 24 24" focusable="false"><path d="M8 5.7c0-.78.85-1.25 1.5-.83l10.2 6.3a.98.98 0 0 1 0 1.66l-10.2 6.3A.98.98 0 0 1 8 18.3V5.7Z"/></svg>';
+  thumb.append(img, play);
+
+  const number = document.createElement('span');
+  number.className = 'ep-number';
+  number.textContent = `EPISÓDIO ${String(ep.number).padStart(2,'0')}`;
+
+  const title = document.createElement('span');
+  title.className = 'ep-title';
+  title.textContent = ep.title;
+
+  const desc = document.createElement('span');
+  desc.className = 'ep-desc';
+  desc.textContent = ep.description;
+
+  card.append(thumb, number, title, desc);
+  card.addEventListener('click', () => openEpisode(index));
+  return card;
+}
+
+EPISODES.forEach((ep, index) => grid.appendChild(buildEpisodeCard(ep, index)));
+
+function openEpisode(index) {
+  activeEpisode = Math.max(0, Math.min(index, EPISODES.length - 1));
+  const ep = EPISODES[activeEpisode];
+
+  modalPosition.textContent = `${ep.number} / ${EPISODES.length}`;
+
+  playerWrap.replaceChildren();
+  const frame = document.createElement('iframe');
+  frame.src = ep.video;
+  frame.title = `Friends — ${ep.title}`;
+  frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  frame.allowFullscreen = true;
+  playerWrap.appendChild(frame);
+
+  prevButton.disabled = activeEpisode === 0;
+  nextButton.disabled = activeEpisode === EPISODES.length - 1;
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('close-modal').focus();
+  // A tela cheia do Google Sites é bloqueada para incorporações HTML personalizadas.
+  // O botão de expansão abre o player em uma guia independente.
+}
+
+function openStandalonePlayer() {
+  // No celular, reutiliza a guia atual para não criar uma nova aba.
+  // No computador, mantém a abertura em uma guia independente.
+  const mobileMode = window.matchMedia('(max-width: 900px)').matches || navigator.maxTouchPoints > 0;
+  let popup = null;
+  try {
+    popup = window.open('about:blank', mobileMode ? '_top' : '_blank');
+  } catch (_) {
+    popup = null;
+  }
+  if (!popup) {
+    const panel = document.getElementById('fullscreen-fallback');
+    if (panel) {
+      const message = panel.querySelector('span');
+      if (message) {
+        message.textContent = mobileMode
+          ? 'O Google Sites impediu a abertura do player na mesma guia. O vídeo continuará nesta janela incorporada.'
+          : 'O navegador bloqueou a nova guia. Permita pop-ups para abrir o player sem a interface do Google Sites.';
+      }
+      const retry = panel.querySelector('button');
+      if (retry) retry.textContent = mobileMode ? 'Tentar novamente' : 'Tentar novamente';
+      panel.hidden = false;
+    }
+    return;
+  }
+
+  const safeEpisodes = JSON.stringify(EPISODES).replace(/</g, '\\u003c');
+  const firstIndex = activeEpisode;
+  popup.document.open();
+  popup.document.write(`<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#000000">
+<title>Friends — Player</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif}
+#stage{position:fixed;inset:0;background:#000}
+#video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;display:block}
+.control{position:fixed;z-index:20;display:grid;place-items:center;width:46px;height:46px;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(15,17,22,.78);color:#fff;backdrop-filter:blur(12px);cursor:pointer;box-shadow:0 3px 18px #0007}
+.control svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#fs{top:14px;left:14px}#close{top:14px;right:14px;font-size:28px;line-height:1}
+#episode-controls{position:fixed;z-index:20;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #ffffff26;border-radius:9px;background:rgba(12,14,18,.78);backdrop-filter:blur(12px)}
+#episode-controls button{border:1px solid #ffffff35;border-radius:5px;background:#252932;color:#fff;padding:9px 13px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+#episode-controls button:disabled{opacity:.35;cursor:not-allowed}
+#position{min-width:48px;text-align:center;color:#e3e5e9;font-size:11px;white-space:nowrap}
+#turn{display:none;position:fixed;z-index:30;inset:0;background:#050608;color:#fff;align-items:center;justify-content:center;flex-direction:column;gap:13px;text-align:center;padding:28px;font-family:Arial,Helvetica,sans-serif}
+#turn svg{width:76px;height:76px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:turn-phone 2.2s ease-in-out infinite}
+#turn strong{font-size:22px;letter-spacing:.01em}#turn span{max-width:275px;color:#c7cbd2;font-size:13px;line-height:1.55}
+#try-lock{margin-top:6px;border:1px solid #ffffff80;border-radius:6px;background:#fff;color:#111;padding:11px 15px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+#hint{position:fixed;z-index:19;top:66px;left:14px;max-width:calc(100% - 28px);padding:8px 10px;border:1px solid #ffffff20;border-radius:7px;background:#14171dcc;color:#dce0e6;font-size:11px;line-height:1.4;opacity:1;transition:opacity .3s}
+html:fullscreen,html:fullscreen body{width:100%;height:100%;background:#000}
+@keyframes turn-phone{0%,18%{transform:rotate(0)}65%,88%,100%{transform:rotate(90deg)}}
+@media(max-width:900px) and (orientation:portrait){#turn{display:flex}#stage{visibility:hidden}#episode-controls{display:none}}
+@media(max-width:900px) and (orientation:landscape){#turn{display:none!important}#stage{visibility:visible}}
+@media(max-width:600px){.control{width:40px;height:40px}#fs{top:9px;left:9px}#close{top:9px;right:9px}#episode-controls{bottom:8px;gap:6px;padding:6px}#episode-controls button{padding:8px 10px;font-size:11px}}
+</style></head><body>
+<div id="stage"><iframe id="video" title="Reprodutor de vídeo" allow="autoplay; encrypted-media; fullscreen *; picture-in-picture" allowfullscreen webkitallowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<button class="control" id="fs" type="button" aria-label="Entrar em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+<button class="control" id="close" type="button" aria-label="Fechar player" title="Fechar">×</button>
+<div id="episode-controls"><button id="prev" type="button">← Anterior</button><span id="position"></span><button id="next" type="button">Próximo →</button></div>
+<div id="hint">Use este botão para colocar o player em tela cheia. Não use o botão de expansão do Google Drive.</div>
+<div id="turn"><svg viewBox="0 0 64 64"><rect x="20" y="7" width="24" height="46" rx="5"/><path d="M28 13h8M29 47h6M10 22a24 24 0 0 1 9-10M10 22l-1-8M10 22l8-1M54 42a24 24 0 0 1-9 10M54 42l1 8M54 42l-8 1"/></svg><strong>Vire o celular</strong><span>Gire o aparelho para a horizontal para assistir. Depois, use o botão de tela cheia.</span><button id="try-lock" type="button">Tentar girar automaticamente</button></div>
+<script>
+const EPISODES = ${safeEpisodes};
+const SAME_TAB = ${mobileMode};
+let current = ${firstIndex};
+const frame = document.getElementById('video');
+const pos = document.getElementById('position');
+const prev = document.getElementById('prev');
+const next = document.getElementById('next');
+function setEpisode(index){
+  current = Math.max(0, Math.min(index, EPISODES.length - 1));
+  frame.src = EPISODES[current].video;
+  pos.textContent = (current + 1) + ' / ' + EPISODES.length;
+  prev.disabled = current === 0;
+  next.disabled = current === EPISODES.length - 1;
+}
+async function enterFullscreen(){
+  try{
+    if(!document.fullscreenElement){
+      const req = document.documentElement.requestFullscreen({navigationUI:'hide'});
+      await req;
+      if(screen.orientation && typeof screen.orientation.lock === 'function'){
+        try{ await screen.orientation.lock('landscape'); }catch(_){ /* Girar manualmente quando não suportado. */ }
+      }
+    }else if(document.exitFullscreen){
+      await document.exitFullscreen();
+      try{screen.orientation && screen.orientation.unlock && screen.orientation.unlock();}catch(_){}
+    }
+  }catch(_){
+    const h = document.getElementById('hint');
+    h.textContent = 'O navegador não permitiu a tela cheia. Gire o aparelho ou use o player nesta guia.';
+  }
+}
+document.getElementById('fs').addEventListener('click', enterFullscreen);
+document.getElementById('try-lock').addEventListener('click', enterFullscreen);
+prev.addEventListener('click',()=>setEpisode(current-1));
+next.addEventListener('click',()=>setEpisode(current+1));
+document.getElementById('close').addEventListener('click',()=>{
+  if(!SAME_TAB && window.opener){
+    window.close();
+  }else if(history.length > 1){
+    history.back();
+  }else{
+    location.href = 'https://sites.google.com/view/trialfriendswebtv/test-de-html?authuser=1';
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && document.fullscreenElement){document.exitFullscreen().catch(()=>{});}
+  if(e.key==='ArrowLeft' && current>0)setEpisode(current-1);
+  if(e.key==='ArrowRight' && current<EPISODES.length-1)setEpisode(current+1);
+});
+setEpisode(current);
+<\/script></body></html>`);
+  popup.document.close();
+}
+
+function togglePlayerFullscreen() {
+  // O modo expandido abre um player de nível superior, fora do iframe do Sites.
+  // Assim a navbar/aviso do Google Sites deixam de fazer parte da janela do player.
+  openStandalonePlayer();
+}
+
+function closeEpisode() {
+  overlay.classList.remove('open');
+  playerWrap.replaceChildren();
+  document.body.style.overflow = '';
+  hideFullscreenFallback();
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+  try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (_) {}
+}
+
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement) hideFullscreenFallback();
+});
+
+document.getElementById('close-modal').addEventListener('click', closeEpisode);
+document.getElementById('fullscreen-player').addEventListener('click', togglePlayerFullscreen);
+document.getElementById('open-standalone-player').addEventListener('click', openStandalonePlayer);
+overlay.addEventListener('click', event => {
+  if (event.target === overlay) closeEpisode();
+});
+prevButton.addEventListener('click', () => {
+  if (activeEpisode > 0) openEpisode(activeEpisode - 1);
+});
+nextButton.addEventListener('click', () => {
+  if (activeEpisode < EPISODES.length - 1) openEpisode(activeEpisode + 1);
+});
+document.addEventListener('keydown', event => {
+  if (!overlay.classList.contains('open')) return;
+  if (event.key === 'Escape') closeEpisode();
+  if (event.key === 'ArrowLeft' && activeEpisode > 0) openEpisode(activeEpisode - 1);
+  if (event.key === 'ArrowRight' && activeEpisode < EPISODES.length - 1) openEpisode(activeEpisode + 1);
+});
+document.getElementById('play-first').addEventListener('click', () => openEpisode(0));
+document.getElementById('go-episodes').addEventListener('click', () => {
+  document.getElementById('episodes-section').scrollIntoView({behavior:'smooth', block:'start'});
+});
 </script>
 </body>
 </html>
