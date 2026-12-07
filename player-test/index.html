@@ -14,12 +14,12 @@ body{min-height:100vh;min-height:100dvh;overflow:hidden}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 .player{position:relative;width:100%;height:100vh;height:100dvh;background:#000;display:grid;place-items:center;overflow:hidden}
 .video-wrap{position:absolute;inset:0;display:grid;place-items:center;background:#000}
-video{width:100%;height:100%;object-fit:contain;background:#000}
+video, #drivePlayer{width:100%;height:100%;border:0;object-fit:contain;background:#000}
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.65),transparent 22%,transparent 70%,rgba(0,0,0,.58))}
 .topbar{position:absolute;z-index:4;top:0;left:0;right:0;padding:calc(18px + env(safe-area-inset-top)) clamp(16px,3vw,38px) 18px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .back,.action{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:rgba(25,25,30,.72);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:11px 16px;color:#fff;text-decoration:none;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .logo{font-size:12px;letter-spacing:.18em;font-weight:800;color:rgba(255,255,255,.82)}
-.center-play{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.94);color:#111;display:grid;place-items:center;box-shadow:0 8px 35px rgba(0,0,0,.45)}
+.center-play{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.94);color:#111;display:none;place-items:center;box-shadow:0 8px 35px rgba(0,0,0,.45)}
 .center-play svg{width:30px;height:30px;margin-left:4px}
 .bottom{position:absolute;z-index:4;left:0;right:0;bottom:0;padding:20px clamp(16px,3vw,38px) calc(22px + env(safe-area-inset-bottom));display:flex;align-items:end;justify-content:space-between;gap:18px;pointer-events:none}
 .bottom>*{pointer-events:auto}
@@ -43,10 +43,12 @@ body.need-landscape .topbar,body.need-landscape .bottom,body.need-landscape .cen
 <body>
 <main class="player" id="player">
   <div class="video-wrap">
-    <video id="video" playsinline webkit-playsinline controls preload="metadata" poster="https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/52dae4c7-2ab1-4bb9-ab1c-8100fd54e2f9/c900ae89-6f71-4f59-a3ad-48a281fa1b95?host=wbd-images.prod-vod.h264.io&partner=beamcom">
-      <source src="https://media.w3.org/2010/05/sintel/trailer.mp4" type="video/mp4">
-      Seu navegador não conseguiu carregar o vídeo de demonstração.
-    </video>
+    <iframe id="drivePlayer"
+      src="https://drive.google.com/file/d/1JECh4eX6BLRm0HwfinxqCI_MPwKd0nCg/preview"
+      title="Player de vídeo do Google Drive"
+      allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+      allowfullscreen webkitallowfullscreen
+      referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div class="shade"></div>
   </div>
   <header class="topbar">
@@ -60,7 +62,7 @@ body.need-landscape .topbar,body.need-landscape .bottom,body.need-landscape .cen
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.8c0-.78.86-1.26 1.53-.85l10.1 6.2a1 1 0 0 1 0 1.7l-10.1 6.2A1 1 0 0 1 8 18.2V5.8Z"/></svg>
   </button>
   <footer class="bottom">
-    <div class="status">PLAYER DE DEMONSTRAÇÃO · TRAILER SINTEL</div>
+    <div class="status">PLAYER GOOGLE DRIVE · VÍDEO COMPARTILHADO</div>
     <div class="controls">
       <button class="icon-btn" id="fullscreen" aria-label="Tela cheia" title="Tela cheia">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
@@ -78,7 +80,7 @@ body.need-landscape .topbar,body.need-landscape .bottom,body.need-landscape .cen
 </main>
 <script>
 (function(){
- const video=document.getElementById('video');
+ const video=document.getElementById('drivePlayer');
  const play=document.getElementById('play');
  const full=document.getElementById('fullscreen');
  const toast=document.getElementById('toast');
@@ -87,9 +89,9 @@ body.need-landscape .topbar,body.need-landscape .bottom,body.need-landscape .cen
  function isMobile(){return matchMedia('(max-width: 900px)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)}
  async function enterFullscreen(){
    try{
-     const target=document.documentElement;
+     const target=document.getElementById('player');
      if(target.requestFullscreen) await target.requestFullscreen({navigationUI:'hide'});
-     else if(video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+     else if(video.requestFullscreen) await video.requestFullscreen();
      else {say('Tela cheia não é suportada neste navegador.');return}
      if(isMobile() && screen.orientation && screen.orientation.lock){
        try{await screen.orientation.lock('landscape')}catch(e){document.body.classList.toggle('need-landscape',matchMedia('(orientation: portrait)').matches)}
@@ -106,8 +108,7 @@ body.need-landscape .topbar,body.need-landscape .bottom,body.need-landscape .cen
  video.addEventListener('play',()=>play.style.display='none');
  video.addEventListener('pause',()=>{if(!video.ended)play.style.display='grid'});
  video.addEventListener('ended',()=>play.style.display='grid');
- video.addEventListener('error',()=>{say('Não foi possível carregar o vídeo. Verifique a conexão e tente novamente.');document.querySelector('.status').textContent='FALHA AO CARREGAR O VÍDEO DE TESTE';play.style.display='grid'});
- video.addEventListener('loadeddata',()=>{document.querySelector('.status').textContent='VÍDEO CARREGADO · PRONTO PARA REPRODUZIR'});
+
  full.addEventListener('click',enterFullscreen);
  document.addEventListener('fullscreenchange',()=>{
    if(!document.fullscreenElement)document.body.classList.remove('need-landscape');
